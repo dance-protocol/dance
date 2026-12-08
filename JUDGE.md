@@ -132,9 +132,14 @@ relative, use `/`, and have no empty, `.`, `..` or `.git` parts. A change
 touching a path that matches `protected.paths` is held with `protected.path`
 until the owner approves. Otherwise the host, holding the only write
 credential, opens a pull request; the thread is `open` while it is open,
-`accepted` when merged (the receipt names the merge commit), `declined` with
-`owner.declined` when closed unmerged, and `needs_info` when changes are
-requested or required checks fail.
+`accepted` when merged (the receipt names the merge commit in `applied_rev`),
+`declined` with `owner.declined` when closed unmerged, and `needs_info` when
+changes are requested or required checks fail. A change the repository cannot
+take (deleting a file that is not on the base branch, writing onto a folder) is
+declined with `repository.refused`; one that leaves every file as it was, with
+`change.empty`. Withdrawing the thread closes its pull request. Agents never
+hold a credential that can push: give write access only to the host's account,
+and restrict the default branch and the `dance/*` branches to it.
 
 ## 6. The owner's decision
 

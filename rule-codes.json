@@ -21,6 +21,7 @@
   "protected.kind": "The claim's kind is protected by the floor. Held.",
   "protected.scope": "The claim's scope is protected by the floor. Held.",
   "protected.path": "A file change touches a protected path. Held.",
+  "repository.refused": "The repository cannot take the file change (for example a delete of a file that is not on the base branch, or a put onto a folder). Declined.",
   "owner.declined": "The owner declined it.",
   "owner.expired": "Closed as expired by the owner's side (for example a decision service's request expired).",
   "held.expired": "No owner decision within the floor's held_expiry_hours."
