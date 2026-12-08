@@ -22,8 +22,8 @@
   },
   {
    "file": "examples/v1/floor.json",
-   "expected": "{\"$comment\":\"Example floor: a team's shared agent memory. Rules and config, and anything in a private or finance scope, wait for the owner. Add properties to name the sources the judge may check for a subject.\",\"budget_per_runtime_per_day\":500,\"conditional_expiry_days\":14,\"floor\":\"dance:example.com/team-memory\",\"held_expiry_hours\":72,\"limits\":{\"default\":2000,\"rule\":300},\"properties\":{\"service/live-commit\":{\"evidence\":[{\"get\":\"https://example.com/health\",\"path\":\"deployment.commit\",\"type\":\"probe\"}],\"single\":true}},\"protected\":{\"kinds\":[\"rule\",\"config\"],\"scopes\":[\"private\",\"finance\"]}}",
-   "sha256": "ba0599d9e93b7e629fcdf3b9d87cedfe44746deb550190ec004168fdca4d4d68"
+   "expected": "{\"$comment\":\"Example floor: a team's shared agent memory. Rules and config, and anything in a private or finance scope, wait for the owner. Add properties to name the sources the judge may check for a subject.\",\"budget_per_runtime_per_day\":500,\"conditional_expiry_days\":14,\"floor\":\"dance:example.com/team-memory\",\"held_expiry_hours\":72,\"limits\":{\"default\":2000,\"rule\":300},\"notes_default\":true,\"properties\":{\"service/live-commit\":{\"evidence\":[{\"get\":\"https://example.com/health\",\"path\":\"deployment.commit\",\"type\":\"probe\"}],\"single\":true}},\"protected\":{\"kinds\":[\"rule\",\"config\"],\"scopes\":[\"private\",\"finance\"]}}",
+   "sha256": "2c6136405679aef6a3739c11e88e877edc8699adbf2464eba6f91bf7902238e7"
   },
   {
    "file": "examples/v1/handoff.json",

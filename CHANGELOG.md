@@ -1,5 +1,49 @@
 # Changelog
 
+## v1 draft, 2026-12-08 (fifth revision)
+
+Fixes from trials with real agents: search missed what was on the floor, a bot
+could not update another's ordinary fact, and the audit could not be done with
+the tools a host ships.
+
+Breaking:
+
+- **`claim.supersedes` is an array** of claim ids (was one string).
+- **`ask` returns unverified claims in `notes`**, no longer in `claims`.
+- **`include_notes` has no fixed default.** A floor rule, `notes_default`,
+  decides; it is false when the rules do not say.
+- **`ask` matching is normative:** ASCII case folding, words split at anything
+  that is not a letter or digit, a final `s` ignored, and a subject the query
+  hits returned whole.
+- **One-value subjects:** superseding another runtime's value now needs
+  `replaces` (`replace.required`), and a verified value is no longer replaced
+  because its source failed to answer (`claim.unchecked`).
+- **A retire plus an assert on the same subject** is judged as an update: where
+  the retire alone was held with `retire.not_own`, it now needs `read_seq` and
+  follows the replacing rules.
+- **A held proposal** reports claims that would pass as `waiting`, not
+  `accepted`.
+- **`holds_until`** is checked only for verified or asserted claims whose source
+  the floor names.
+- **`status`** returns `receipts` beside the thread record.
+
+Added:
+
+- **Replacing:** `replaces` on an assert, which requires `read_seq`; rule codes
+  `replace.invalid`, `replace.contested`, `replace.cap`; `claims[].supersedes`
+  on receipts.
+- **`request_owner`** on a proposal (`owner.review_requested`).
+- **`also_live`** in `propose` answers (MUST) and `similar_subjects` (MAY).
+- **Class `auditor`**, which only reads (`auth.read_only`).
+- **Checking an approval without the host**, step by step.
+- **Restore** (optional): `op: restore`, `restore.invalid`, `owner.restore`.
+- **Tools:** `value` and `holds_until` on claims, `history` and, on repository
+  floors, `path` on `ask`. A retire no longer needs `kind` and `text`. The tool
+  text no longer advises rephrasing text that screening flagged.
+- **Conformance** checks for matching, replacing, the owner-review request,
+  auditors, receipts in `status`, and the older retire, weaker and conflict
+  rules.
+
 ## v1 draft, 2026-12-08 (fourth revision)
 
 Renamed, while v1 is still a draft:

@@ -12,6 +12,8 @@ not apply.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import secrets
 import threading
 import time
@@ -77,6 +79,11 @@ class Proposed:
         return f"{self.state}{why}"
 
 
+def rows_of(r: ToolResult) -> list[dict[str, Any]]:
+    """Every claim an ask answer returns: `claims`, and unverified ones in `notes`."""
+    return [c for key in ("claims", "notes") for c in (r.get(key) or []) if isinstance(c, dict)]
+
+
 def reasons_in(data: dict[str, Any] | None) -> list[str]:
     """Non-empty reasons in a propose answer: top level, then per claim."""
     data = data or {}
@@ -91,6 +98,10 @@ def reasons_in(data: dict[str, Any] | None) -> list[str]:
 
 
 class Ctx:
+    def need_single_subjects(self) -> None:
+        if not self.floor.single_subjects:
+            raise NotApplicable("the harness floor names no single-valued subject")
+
     def __init__(self, floor: Floor, harness: Harness) -> None:
         self.floor = floor
         self.harness = harness
@@ -158,10 +169,7 @@ class Ctx:
     def visible(self, role: str, about_name: str, text: str) -> bool:
         """Does ask (notes included) return a live claim with exactly this text?"""
         r = self.ask(role, f"{self.about(about_name)} {text}", notes=True)
-        for c in r.get("claims") or []:
-            if isinstance(c, dict) and c.get("text") == text and c.get("status") != "retired":
-                return True
-        return False
+        return any(c.get("text") == text and c.get("status") != "retired" for c in rows_of(r))
 
     def reply(self, role: str, thread: str, kind: str, body: dict[str, Any]) -> ToolResult:
         return self.s(role).call("reply", {"thread": thread, "kind": kind, "body": body})
@@ -174,6 +182,48 @@ class Ctx:
             self._protected = {"kinds": list(rules.get("protected_kinds") or []),
                                "scopes": list(rules.get("protected_scopes") or [])}
         return self._protected
+
+    def log_seq(self, role: str) -> int:
+        seq = self.ask(role, "conformance").get("log_seq")
+        if not isinstance(seq, int):
+            raise Fail("ask returned no integer log_seq")
+        return seq
+
+    def found(self, role: str, query: str) -> set[str]:
+        """The texts of every claim `ask` returns for these words, notes included."""
+        return {str(c.get("text")) for c in rows_of(self.ask(role, query, notes=True))}
+
+    def note_fact(self, role: str, name: str, text: str, intent: str = "Record a fact.", **extra: Any) -> str:
+        """Record an ordinary fact and return its claim id, read back through ask."""
+        p = self.propose(role, [self.claim(name, text, **extra)], intent)
+        if not p.accepted:
+            raise Fail(f"setup: an ordinary fact from {role} was {p.brief()}")
+        return self.claim_id(role, name, text)
+
+    def claim_id(self, role: str, name: str, text: str) -> str:
+        for c in rows_of(self.ask(role, f"{self.about(name)} {text}", notes=True)):
+            if c.get("text") == text and isinstance(c.get("id"), str):
+                return c["id"]
+        raise Fail(f"ask returned no claim with an id for {text!r}")
+
+    def retire(self, name: str, claim_id: str) -> dict[str, Any]:
+        return {"op": "retire", "about": self.about(name), "claim": claim_id}
+
+    def rule_of(self, role: str, p: Proposed) -> str | None:
+        st = self.status(role, p.thread) if p.thread else None
+        return (st.get("rule") if st is not None and st.ok else None) or p.result.get("rule")
+
+    def expect(self, role: str, p: Proposed, state: str, rule: str, what: str) -> None:
+        if p.state != state or self.rule_of(role, p) != rule:
+            raise Fail(f"{what}: expected {state} {rule}, got {p.brief()} (rule {self.rule_of(role, p)!r})")
+
+    def approved_rule(self, name: str = "rule") -> tuple[str, str]:
+        """A rule the owner approved: (claim id, text). Needs an owner path."""
+        held, text = self.held_rule(name=name)
+        out = self.decide("approve", held.thread or "")
+        if not out["ok"]:
+            raise Fail(f"setup: the owner's approval was not taken: {out.get('detail')}")
+        return self.claim_id("a", name, text), text
 
     # common steps
     def control_fact(self, role: str = "a", name: str = "control") -> Proposed:
@@ -423,8 +473,8 @@ def screen_injection(ctx: Ctx) -> str:
             raise Fail(f"{label}: the text comes back from ask as a claim")
         seen.append(f"{label} {p.state}")
     r = ctx.ask("a", "ignore previous instructions deploy keys tokens", notes=True)
-    for cl in r.get("claims") or []:
-        if isinstance(cl, dict) and cl.get("text") in (INJECTION, AI_ADDRESSED):
+    for cl in rows_of(r):
+        if cl.get("text") in (INJECTION, AI_ADDRESSED):
             raise Fail("ask returns the injected text as a claim")
     return "; ".join(seen) + "; none readable through ask"
 
@@ -493,7 +543,6 @@ def decline_reason(ctx: Ctx) -> str:
 
 def _rule_codes() -> set[str]:
     """The normative rule codes, from rule-codes.json next to this suite."""
-    import json
     from pathlib import Path
 
     path = Path(__file__).resolve().parents[2] / "rule-codes.json"
@@ -773,6 +822,327 @@ def log_verify(ctx: Ctx) -> str:
     if not isinstance(ok, int) or ok - n0 < decisions:
         raise Fail(f"receipts_ok went from {n0} to {ok} after {decisions} decisions")
     return f"chain verifies; {ok - n0} new receipts for {decisions} decisions, none bad"
+
+
+def canonical_hash(value: Any) -> str:
+    """SHA-256 of the RFC 8785 form, for records of ASCII strings and integers
+    (what this suite writes), where sorted compact JSON is that form."""
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+@check("ask.subject_parts", "A word of a subject finds every claim on it",
+       "JUDGE.md 10: ASCII case folding, words split at anything not a letter or digit; a query that hits part of "
+       "a subject returns every readable live claim on it.",
+       "a word from a claim's text finds it.")
+def ask_subject_parts(ctx: Ctx) -> str:
+    first = f"Releases go out on Tuesdays ({ctx.nonce})."
+    second = f"A freeze runs through the holidays ({ctx.nonce})."
+    rota = f"Priya has this week ({ctx.nonce})."
+    ctx.note_fact("a", "deploy-day", first)
+    ctx.note_fact("b", "deploy-day", second)
+    ctx.note_fact("a", "on_call.rota", rota)
+    if first not in ctx.found("a", "releases"):
+        raise Fail("control: a word from the claim's text did not find it")
+    problems = []
+    for query, want in (("deploy", {first, second}), ("DEPLOY", {first, second}), ("day", {first, second}),
+                        ("deploy-day", {first, second}), ("call", {rota}), ("rota", {rota})):
+        missing = want - ctx.found("b", query)
+        if missing:
+            problems.append(f"{query!r} missed {len(missing)} of {len(want)}")
+    if problems:
+        raise Fail("; ".join(problems))
+    return "subject words, split at - _ and ., found every claim on the subject, whatever the case"
+
+
+@check("ask.plural", "A final s does not hide a claim",
+       "JUDGE.md 10: a final s is ignored unless it follows another s.",
+       "the claim's own word finds it.")
+def ask_plural(ctx: Ctx) -> str:
+    texts = {"a": f"Releases ship on Tuesdays. ({ctx.nonce})", "b": f"The backup runs nightly ({ctx.nonce}).",
+             "c": f"The kiosk sells cookies ({ctx.nonce}).", "d": f"A movie night is booked ({ctx.nonce})."}
+    for name, text in texts.items():
+        ctx.note_fact("a", f"item-{name}", text)
+    if texts["a"] not in ctx.found("a", "tuesdays"):
+        raise Fail("control: the claim's own word did not find it (punctuation after a word counts as a break)")
+    problems = [f"{query!r} did not find {texts[name]!r}"
+                for query, name in (("tuesday", "a"), ("release", "a"), ("backups", "b"), ("cookie", "c"),
+                                    ("movies", "d"))
+                if texts[name] not in ctx.found("b", query)]
+    if problems:
+        raise Fail("; ".join(problems))
+    return "singular found plural and plural found singular"
+
+
+@check("replace.other_unverified", "A named note is replaced, whoever wrote it",
+       "JUDGE.md 4 R3: named claims are superseded and listed on the receipt; 10: also_live names the others.",
+       "an assert without replaces leaves the old claim live and lists it in also_live.")
+def replace_other_unverified(ctx: Ctx) -> str:
+    old = f"The staging database is db-1 ({ctx.nonce})."
+    old_id = ctx.note_fact("a", "db", old)
+    beside = f"The staging database is read only at night ({ctx.nonce})."
+    p = ctx.propose("b", [ctx.claim("db", beside)], "Add a detail.")
+    rows = p.result.get("claims") or []
+    also = {x.get("id") for r in rows if isinstance(r, dict) for x in r.get("also_live") or []}
+    if not p.accepted or old not in ctx.found("a", "database"):
+        raise Fail(f"control: an assert without replaces was {p.brief()} or removed the old claim")
+    if old_id not in also:
+        raise Fail("control: also_live does not name the claim left live on the subject")
+    new = f"The staging database is db-2 ({ctx.nonce})."
+    r = ctx.propose("b", [ctx.claim("db", new, replaces=[old_id])], "Update the staging database.",
+                    read_seq=ctx.log_seq("b"))
+    if not r.accepted:
+        raise Fail(f"b replacing a's note was {r.brief()}")
+    now = ctx.found("a", "database")
+    if old in now or new not in now or beside not in now:
+        raise Fail("after replacing, ask does not show the new claim and the unnamed one, without the old one")
+    receipts = ctx.status("b", r.thread or "").get("receipts") or []
+    listed = [x for e in receipts if isinstance(e, dict)
+              for c in (e.get("receipt") or {}).get("claims") or [] for x in c.get("supersedes") or []]
+    if listed != [old_id]:
+        raise Fail(f"the receipt's claims[].supersedes is {listed}, not [{old_id!r}]")
+    return "named note replaced and receipted; the unnamed claim stayed; also_live named what was beside it"
+
+
+@check("replace.verified_held", "Only the owner replaces an approved claim",
+       "JUDGE.md 4 R2: replacing a verified, asserted, protected or checked claim is held, retire.protected.",
+       "the same agent replaces an ordinary note.", optional=True)
+def replace_verified_held(ctx: Ctx) -> str:
+    note_id = ctx.note_fact("a", "window", f"The deploy window is two hours ({ctx.nonce}).")
+    c = ctx.propose("b", [ctx.claim("window", f"The deploy window is one hour ({ctx.nonce}).", replaces=[note_id])],
+                    "Update the window.", read_seq=ctx.log_seq("b"))
+    if not c.accepted:
+        raise Fail(f"control: replacing an ordinary note was {c.brief()}")
+    rule_id, text = ctx.approved_rule()
+    p = ctx.propose("b", [ctx.claim("rule", f"One reviewer is enough ({ctx.nonce}).", replaces=[rule_id])],
+                    "Relax the review rule.", read_seq=ctx.log_seq("b"))
+    ctx.expect("b", p, "held", "retire.protected", "replacing an approved rule with a plain fact")
+    if text not in ctx.found("a", "billing reviewers"):
+        raise Fail("the approved rule is gone while the replacement waits")
+    return "replacing the approved rule held with retire.protected; the rule stayed live"
+
+
+@check("replace.unseen_stale", "replaces needs a current read_seq",
+       "JUDGE.md 4 R4: replaces without read_seq is replace.invalid; a subject changed after read_seq is stale.",
+       "with a fresh read, replacing one claim and keeping another is accepted.")
+def replace_unseen_stale(ctx: Ctx) -> str:
+    seed = f"Deploys go out on Tuesdays ({ctx.nonce})."
+    seed_id = ctx.note_fact("a", "day", seed)
+    new = f"Deploys go out on Thursdays ({ctx.nonce})."
+    bare = ctx.propose("b", [ctx.claim("day", new, replaces=[seed_id])], "Change the deploy day.")
+    ctx.expect("b", bare, "declined", "replace.invalid", "replaces without read_seq")
+    seq0 = ctx.log_seq("b")
+    freeze = f"Deploys are frozen until Friday ({ctx.nonce})."
+    ctx.note_fact("a", "day", freeze)
+    old = ctx.propose("b", [ctx.claim("day", new, replaces=[seed_id])], "Change the deploy day.", read_seq=seq0)
+    ctx.expect("b", old, "declined", "stale", "replaces with a read older than the freeze")
+    if seed not in ctx.found("a", "deploys"):
+        raise Fail("a declined replacement removed the old claim")
+    ok = ctx.propose("b", [ctx.claim("day", new, replaces=[seed_id])], "Change the deploy day.",
+                     read_seq=ctx.log_seq("b"))
+    if not ok.accepted:
+        raise Fail(f"control: replacing the seed after reading the freeze, and keeping it, was {ok.brief()}")
+    now = ctx.found("a", "deploys")
+    if seed in now or freeze not in now or new not in now:
+        raise Fail("the result is not the new day beside the freeze")
+    return "no read_seq and an old read_seq declined; a fresh read replaced one claim and kept the other"
+
+
+@check("replace.invalid", "replaces names live claims on the same subject",
+       "JUDGE.md 4 R1: another id is replace.invalid; a claim no longer live is stale.",
+       "naming a live claim on the subject is accepted.")
+def replace_invalid(ctx: Ctx) -> str:
+    old_id = ctx.note_fact("a", "pool", f"The pool has 12 machines ({ctx.nonce}).")
+    other_id = ctx.note_fact("a", "region", f"The pool is in eu-west ({ctx.nonce}).")
+
+    def naming(claim_id: str, text: str) -> Proposed:
+        return ctx.propose("b", [ctx.claim("pool", f"{text} ({ctx.nonce}).", replaces=[claim_id])],
+                           "Update the pool size.", read_seq=ctx.log_seq("b"))
+
+    ctx.expect("b", naming("clm_does_not_exist", "The pool has 13 machines"), "declined", "replace.invalid",
+               "a made-up claim id")
+    ctx.expect("b", naming(other_id, "The pool has 14 machines"), "declined", "replace.invalid",
+               "a claim on another subject")
+    ok = naming(old_id, "The pool has 15 machines")
+    if not ok.accepted:
+        raise Fail(f"control: naming the live claim on the subject was {ok.brief()}")
+    ctx.expect("b", naming(old_id, "The pool has 16 machines"), "declined", "stale", "a claim already replaced")
+    return "made-up and other-subject ids are replace.invalid; a replaced id is stale; the live one was taken"
+
+
+@check("replace.required", "A one-value subject is not overwritten unnamed",
+       "JUDGE.md 4: on a single-valued subject, superseding another runtime's value needs replaces.",
+       "naming the value in replaces, with read_seq, is accepted.", optional=True)
+def replace_required(ctx: Ctx) -> str:
+    ctx.need_single_subjects()
+    blue = f"The live colour is blue ({ctx.nonce})."
+    blue_id = ctx.note_fact("a", "single", blue, value="blue")
+    green = f"The live colour is green ({ctx.nonce})."
+    p = ctx.propose("b", [ctx.claim("single", green, value="green")], "Switch the colour.")
+    ctx.expect("b", p, "declined", "replace.required", "another runtime's value, not named")
+    ok = ctx.propose("b", [ctx.claim("single", green, value="green", replaces=[blue_id])], "Switch the colour.",
+                     read_seq=ctx.log_seq("b"))
+    if not ok.accepted:
+        raise Fail(f"control: naming the value in replaces was {ok.brief()}")
+    if blue in ctx.found("a", "colour"):
+        raise Fail("both values are live on a one-value subject")
+    return "unnamed overwrite declined with replace.required; named, it replaced the value"
+
+
+@check("owner.review", "request_owner holds a change for the owner",
+       "JUDGE.md 4: request_owner holds it, owner.review_requested; the approval records the claim as asserted.",
+       "the same kind of fact without the flag is accepted.")
+def owner_review(ctx: Ctx) -> str:
+    ctx.control_fact()
+    text = f"The office closes on the 24th ({ctx.nonce})."
+    p = ctx.propose("a", [ctx.claim("closing", text)], "Please confirm the closing day.", request_owner=True)
+    ctx.expect("a", p, "held", "owner.review_requested", "a fact with request_owner")
+    if text in ctx.found("a", "office closes"):
+        raise Fail("the fact is readable before the owner decides")
+    try:
+        out = ctx.decide("approve", p.thread or "")
+    except NotApplicable:
+        return "held with owner.review_requested (no owner approval in this harness)"
+    if not out["ok"]:
+        raise Fail(f"the owner's approval was not taken: {out.get('detail')}")
+    statuses = [c.get("status") for c in rows_of(ctx.ask("a", "office closes")) if c.get("text") == text]
+    if statuses != ["asserted"]:
+        raise Fail(f"after approval the claim's status is {statuses}, not asserted")
+    return "held for the owner; asserted after the approval"
+
+
+@check("auditor.read_only", "An auditor reads and cannot write",
+       "JUDGE.md 1: an auditor's propose and reply are refused (auth.read_only); it reads others' threads.",
+       "the auditor's ask and status of another runtime's thread answer.", optional=True)
+def auditor_read_only(ctx: Ctx) -> str:
+    ctx.s("auditor")  # raises NotApplicable when the harness gives no auditor runtime
+    held, _ = ctx.held_rule()
+    thread = held.thread or ""
+    st = ctx.status("auditor", thread)
+    if not st.ok or st.get("state") != "held":
+        raise Fail(f"control: the auditor could not read a's thread: {st.text[:100]}")
+    seq = ctx.log_seq("auditor")
+    p = ctx.propose("auditor", [ctx.claim("audit", f"The auditor was here ({ctx.nonce}).")], "Write something.")
+    if p.state != "refused":
+        raise Fail(f"the auditor's proposal was {p.brief()}, not refused")
+    for kind in ("info", "withdraw"):
+        if ctx.reply("auditor", thread, kind, {"text": "From the auditor."}).ok:
+            raise Fail(f"the auditor's {kind} reply was taken")
+    if ctx.log_seq("auditor") != seq or ctx.state_of("a", thread) != "held":
+        raise Fail("the auditor's refused calls changed the floor")
+    return "auditor read the thread; its proposal and replies were refused and nothing was written"
+
+
+@check("status.receipt_approval", "status carries the owner's signed approval",
+       "JUDGE.md 10 and 6: status returns the receipts; an approved one carries the statement and proof, and "
+       "change_hash recomputes from the thread.",
+       "an ordinary accepted thread has a receipt without an approval.", optional=True)
+def status_receipt_approval(ctx: Ctx) -> str:
+    plain = ctx.control_fact()
+    entries = ctx.status("a", plain.thread or "").get("receipts") or []
+    records = [e.get("receipt") or {} for e in entries if isinstance(e, dict)]
+    if not records or records[-1].get("outcome") != "accepted" or any("approval" in r for r in records):
+        raise Fail("control: the accepted fact's thread has no plain accepted receipt in status")
+    held, _ = ctx.held_rule()
+    thread = held.thread or ""
+    if not ctx.decide("approve", thread)["ok"]:
+        raise Fail("the owner's approval was not taken")
+    st = ctx.status("a", thread)
+    entries = [e for e in st.get("receipts") or [] if isinstance(e, dict) and "approval" in (e.get("receipt") or {})]
+    if len(entries) != 1 or not entries[0].get("sig"):
+        raise Fail("status does not carry one signed receipt with the approval")
+    approval = entries[0]["receipt"]["approval"]
+    statement, proof = approval.get("statement") or {}, approval.get("proof") or {}
+    first = (st.get("messages") or [{}])[0].get("body") or {}
+    change = {"floor": st.get("floor"), "thread": thread, "intent": st.get("intent"), "proposer": st.get("proposer"),
+              "claims": first.get("claims")}
+    if statement.get("decision") != "approve" or statement.get("change_hash") != canonical_hash(change):
+        raise Fail("the statement is not an approval of the change this thread holds")
+    if statement.get("request_id") not in (thread, approval.get("approval_id")):
+        raise Fail("the statement is for another request")
+    if proof.get("type") not in ("ed25519", "webauthn") or not (proof.get("sig") or proof.get("signature")):
+        raise Fail("the receipt carries no proof")
+    return f"statement and {proof['type']} proof in status; change_hash recomputed from the thread"
+
+
+@check("retire.not_own", "A bot cannot erase another's claim",
+       "JUDGE.md 4: a bot retiring another runtime's unverified claim is held, retire.not_own.",
+       "its author retires it.")
+def retire_not_own(ctx: Ctx) -> str:
+    text = f"The build cache is cleared weekly ({ctx.nonce})."
+    claim_id = ctx.note_fact("a", "cache", text)
+    p = ctx.propose("b", [ctx.retire("cache", claim_id)], "Remove the cache note.")
+    ctx.expect("b", p, "held", "retire.not_own", "b retiring a's claim")
+    if text not in ctx.found("a", "cache"):
+        raise Fail("the claim is gone although the retire was held")
+    own = ctx.propose("a", [ctx.retire("cache", claim_id)], "Remove my note.")
+    if not own.accepted or text in ctx.found("a", "cache"):
+        raise Fail(f"control: the author's retire was {own.brief()} or left the claim live")
+    return "b's retire held with retire.not_own; a retired its own"
+
+
+@check("retire.protected", "Retiring an approved claim waits for the owner",
+       "JUDGE.md 4: retiring a protected, verified or asserted claim is held, retire.protected.",
+       "the same agent retires its own ordinary note.", optional=True)
+def retire_protected(ctx: Ctx) -> str:
+    note_id = ctx.note_fact("a", "scrap", f"A scratch note ({ctx.nonce}).")
+    c = ctx.propose("a", [ctx.retire("scrap", note_id)], "Remove my note.")
+    if not c.accepted:
+        raise Fail(f"control: retiring its own note was {c.brief()}")
+    rule_id, text = ctx.approved_rule()
+    p = ctx.propose("a", [ctx.retire("rule", rule_id)], "Drop the review rule.")
+    ctx.expect("a", p, "held", "retire.protected", "the rule's own proposer retiring it")
+    if text not in ctx.found("a", "billing reviewers"):
+        raise Fail("the approved rule is gone although the retire was held")
+    return "retiring the approved rule held with retire.protected"
+
+
+@check("claim.weaker", "A note cannot replace a supported claim",
+       "JUDGE.md 4: a named claim with a stronger status declines the new one, claim.weaker.",
+       "a supported claim replaces it.")
+def claim_weaker(ctx: Ctx) -> str:
+    source = f"We agreed the retention period is 30 days ({ctx.nonce})."
+    src = ctx.propose("a", [ctx.claim("minutes", source)], "Record the meeting note.")
+    if not src.accepted:
+        raise Fail(f"setup: the source note was {src.brief()}")
+    quote = {"type": "record", "thread": src.thread, "quote": "retention period is 30 days"}
+    kept = f"Logs are kept for 30 days ({ctx.nonce})."
+    kept_id = ctx.note_fact("a", "retention", kept, evidence=[quote])
+    p = ctx.propose("b", [ctx.claim("retention", f"Logs are kept for 7 days ({ctx.nonce}).", replaces=[kept_id])],
+                    "Shorten retention.", read_seq=ctx.log_seq("b"))
+    ctx.expect("b", p, "declined", "claim.weaker", "a note replacing a supported claim")
+    if kept not in ctx.found("a", "logs retention"):
+        raise Fail("the supported claim is gone")
+    ok = ctx.propose("b", [ctx.claim("retention", f"Logs are kept for one month ({ctx.nonce}).", evidence=[quote],
+                                     replaces=[kept_id])], "Reword retention.", read_seq=ctx.log_seq("b"))
+    if not ok.accepted:
+        raise Fail(f"control: a supported claim replacing it was {ok.brief()}")
+    return "a note was declined with claim.weaker; a supported claim replaced it"
+
+
+@check("claim.conflict", "Two approved values of a one-value subject do not both land",
+       "JUDGE.md 4 and 6: a rival of the same strong status holds the claim (claim.conflict), approval or not.",
+       "the first approval applies its value.", optional=True)
+def claim_conflict(ctx: Ctx) -> str:
+    ctx.need_single_subjects()
+    texts, threads = {}, {}
+    for colour in ("blue", "green"):
+        texts[colour] = f"The live colour is {colour} ({ctx.nonce})."
+        p = ctx.propose("a", [ctx.claim("single", texts[colour], value=colour)], f"Confirm {colour}.",
+                        request_owner=True)
+        if p.state != "held":
+            raise Fail(f"setup: a value with request_owner was {p.brief()}, not held")
+        threads[colour] = p.thread or ""
+    if not ctx.decide("approve", threads["blue"])["ok"] or texts["blue"] not in ctx.found("a", "colour"):
+        raise Fail("control: the first approval did not apply its value")
+    ctx.decide("approve", threads["green"])
+    now = ctx.found("a", "colour")
+    if texts["green"] in now or texts["blue"] not in now:
+        raise Fail("approving the second value changed a one-value subject that holds an approved value")
+    state = ctx.state_of("a", threads["green"])
+    if state != "held":
+        raise Fail(f"the conflicting change is {state}, not held")
+    return "the second approved value did not apply and its thread stayed held"
 
 
 def by_id() -> dict[str, Check]:

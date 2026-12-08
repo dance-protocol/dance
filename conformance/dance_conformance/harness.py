@@ -103,12 +103,15 @@ class Floor:
         self.argv = {r: _argv(agents[r], f"agents.{r}") for r in ROLES}
         op = spec.get("operator")
         self.operator_argv = _argv(op, "operator") if op is not None else None
+        auditor = spec.get("auditor")
+        self.auditor_argv = _argv(auditor, "auditor") if auditor is not None else None
+        self.single_subjects = spec.get("single_subjects") is True
         runtimes = spec.get("runtimes") or {}
         self.runtimes = {k: v for k, v in runtimes.items() if isinstance(k, str) and isinstance(v, str)}
         self._main: dict[str, McpSession] = {}
 
     def session(self, role: str) -> McpSession:
-        """The main MCP session for role a, b or operator (opened on first use)."""
+        """The main MCP session for role a, b, operator or auditor (opened on first use)."""
         if role not in self._main:
             self._main[role] = self.new_session(role)
         return self._main[role]
@@ -119,6 +122,10 @@ class Floor:
             if self.operator_argv is None:
                 raise NotApplicable("the harness gives no operator runtime")
             argv = self.operator_argv
+        elif role == "auditor":
+            if self.auditor_argv is None:
+                raise NotApplicable("the harness gives no auditor runtime")
+            argv = self.auditor_argv
         else:
             argv = self.argv[role]
         s = McpSession(argv, role, env=self.harness.env())

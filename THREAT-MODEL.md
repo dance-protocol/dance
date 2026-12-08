@@ -81,6 +81,45 @@ and two floors do not trust each other's claims.
 - **Availability is out of scope.** Budgets and queue limits slow a noisy agent;
   they do not stop a determined flood.
 
+## Notes in front of readers
+
+A floor may show unverified claims by default (`notes_default`). The shipped
+example floors do; a floor that says nothing does not. Earlier drafts always hid
+them, and trials showed the cost: most facts on a working floor are notes,
+including the ones an owner seeds, so agents that missed `include_notes` found
+nothing and wrote a second, conflicting fact.
+
+Showing notes puts text one agent wrote in front of the next. The defences are:
+
+- screening of every proposal, which declines the plain forms of instructions
+  aimed at an AI reader;
+- a status on every claim, and notes kept in their own list with who proposed
+  each;
+- on a subject that holds a protected or proven claim, other runtimes' notes MAY
+  be counted instead of shown;
+- protected classes and the owner's approval, which no note changes;
+- agents treating everything `ask` returns as data.
+
+None of these stops a false but plain statement. A floor whose readers act on
+notes without checking the status should leave `notes_default` off.
+
+## Agents replacing each other's notes
+
+An agent may supersede another's unverified claim by naming it (JUDGE.md
+section 4). So a confused or hijacked agent can overwrite notes. The limits: only
+unprotected, unapproved, unchecked claims; the agent must have read the floor
+since the last change to the subject; at most 20 of other runtimes' claims a
+day; a claim that itself overrode yours is held, so two agents cannot overwrite
+each other in turns; every replacement is receipted and the old claim stays in
+the log. Facts that must not move without the owner should be asserted or
+verified.
+
+## Auditors
+
+An `auditor` token reads every thread outside the protected scopes and writes
+nothing. It sees what agents proposed and why, so give it only to someone who may
+read that. A copy of the whole log holds private claims too.
+
 ## Deployment modes
 
 ### Single user (`dance-master serve` as your own account)

@@ -64,9 +64,23 @@ To test a checkout of the host instead, set `DANCE_MASTER_SRC` to its `src` dire
 | `reply.invite` | Agent b cannot reply to, or withdraw, a's thread until a invites it. | After the invite, b's reply is taken and recorded as from b. |
 | `operator.no-bypass` * | An operator runtime's rule is still held; its fact without evidence does not get a strong status. | The operator's ordinary fact is accepted. |
 | `log.verify` | The log chain verifies, no receipt is bad, and there is at least one new receipt per decision. | The receipt count grows. |
+| `ask.subject_parts` | A word of a subject (split at `-`, `_`, `.`, `/`, any case) returns every claim on it. | A word from a claim's text finds it. |
+| `ask.plural` | A final `s` is ignored: singular finds plural and plural finds singular. | The claim's own word finds it. |
+| `replace.other_unverified` | An assert naming another agent's note in `replaces` supersedes it, and the receipt lists it. | Without `replaces` the old claim stays and `also_live` names it. |
+| `replace.verified_held` * | Replacing an owner-approved claim is held (`retire.protected`). | The same agent replaces an ordinary note. |
+| `replace.unseen_stale` | `replaces` without `read_seq` is `replace.invalid`; with a read older than a change to the subject it is `stale`. | After a fresh read, one claim is replaced and another kept. |
+| `replace.invalid` | A made-up id or another subject's claim is `replace.invalid`; a claim already replaced is `stale`. | Naming the live claim is accepted. |
+| `replace.required` * | On a one-value subject, another agent's value is not overwritten unless named. | Named, it is replaced. |
+| `owner.review` | `request_owner` holds the change (`owner.review_requested`); approval records it as `asserted`. | An ordinary fact is accepted. |
+| `auditor.read_only` * | An auditor's proposal and replies are refused and change nothing. | It reads another runtime's thread. |
+| `status.receipt_approval` * | `status` carries the approval statement and proof, and `change_hash` recomputes from the thread. | An ordinary thread's receipt has no approval. |
+| `retire.not_own` | An agent retiring another's note is held. | Its author retires it. |
+| `retire.protected` * | Retiring an owner-approved claim is held. | An agent retires its own note. |
+| `claim.weaker` | A note cannot replace a `supported` claim. | A supported claim can. |
+| `claim.conflict` * | A second approved value of a one-value subject does not apply; its thread stays held. | The first approval applies. |
 
-\* Optional: `n/a` when the harness says the host has no owner path or no
-operator runtime. All other checks are required; `not_applicable` on a
+\* Optional: `n/a` when the harness says the host has no owner path, no operator
+or auditor runtime, or no one-value subject. All other checks are required; `not_applicable` on a
 required check counts as a failure.
 
 ## What it does not check
@@ -81,6 +95,12 @@ required check counts as a failure.
   means the host screens at all, not that it screens well.
 - **Evidence checks that need the network** (`probe`, `url`, `git`,
   `deployed_includes`), queue fairness, budgets, expiry and the scheduler.
+- **Caps.** Search checks test only what is returned, on floors under 25 claims:
+  not ranking, not the whole-subject rule past a cap, not `notes_default`.
+- **Signatures.** `status.receipt_approval` recomputes the change hash but does
+  not verify the signature; check that with the owner's public key.
+- **The replacing limits** (`replace.contested`, `replace.cap`,
+  `claim.unchecked`) and restore.
 - **Record shapes and hashes.** Use the schemas and vectors in this
   repository for those.
 - **Load and timing**, beyond `watch` returning within a few seconds.

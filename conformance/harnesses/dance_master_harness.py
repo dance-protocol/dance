@@ -48,6 +48,8 @@ if SRC:
     sys.path.insert(0, SRC)
 
 AGENTS = {"a": "agent-a", "b": "agent-b"}
+AUDITOR = "auditor-1"
+SINGLE = "conformance/*/single"  # HARNESS.md: the one-value subjects the suite uses
 
 
 def emit(obj: dict[str, Any]) -> int:
@@ -76,11 +78,15 @@ def host_argv(*args: str) -> list[str]:
 
 
 def start() -> int:
-    from dance_master.cli import OWNER_RUNTIME, init
+    from dance_master.cli import OWNER_RUNTIME, init, tokens
     from dance_master.mcp import socket_call
 
     d = Path(tempfile.mkdtemp(dir="/tmp", prefix="dch-")).resolve()
     init(d, list(AGENTS.values()), "dance:conformance/team-memory", passphrase=None)
+    tokens(d, "add", AUDITOR, "auditor")
+    rules = json.loads((d / "floor.json").read_text())
+    rules.setdefault("properties", {})[SINGLE] = {"single": True}
+    (d / "floor.json").write_text(json.dumps(rules))
     log = open(d / "serve.log", "wb")
     proc = subprocess.Popen(host_argv("serve", str(d)), stdin=subprocess.DEVNULL, stdout=log,
                             stderr=subprocess.STDOUT, start_new_session=True)
@@ -103,6 +109,8 @@ def start() -> int:
     return emit({
         "agents": {k: host_argv("mcp", str(d), "--agent", v) for k, v in AGENTS.items()},
         "operator": host_argv("mcp", str(d), "--agent", OWNER_RUNTIME),
+        "auditor": host_argv("mcp", str(d), "--agent", AUDITOR),
+        "single_subjects": True,
         "runtimes": dict(AGENTS, operator=OWNER_RUNTIME),
     })
 

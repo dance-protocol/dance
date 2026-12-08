@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 TOOLS_JSON = Path(__file__).resolve().parents[2] / "mcp" / "v1" / "tools.json"
-RUNTIMES = {"a": "agent-a", "b": "agent-b", "operator": "owner-desk"}
+RUNTIMES = {"a": "agent-a", "b": "agent-b", "operator": "owner-desk", "auditor": "auditor-1"}
 RULES = {"protected_kinds": ["config", "rule"], "protected_scopes": ["finance", "private"]}
 REFUSAL = "this host declines every proposal"
 
@@ -190,7 +190,7 @@ def harness(mode: str, script: str, argv: list[str]) -> int:
         argv_for = {r: [sys.executable, script, "mcp", "--agent", n, "--state", str(floor_path)]
                     for r, n in RUNTIMES.items()}
         return emit({"agents": {"a": argv_for["a"], "b": argv_for["b"]}, "operator": argv_for["operator"],
-                     "runtimes": RUNTIMES})
+                     "auditor": argv_for["auditor"], "single_subjects": True, "runtimes": RUNTIMES})
     if cmd in ("approve", "decline", "forge") and len(rest) == 1:
         with floor(floor_path) as f:
             t = f["threads"].get(rest[0])
