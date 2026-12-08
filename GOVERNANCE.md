@@ -30,6 +30,10 @@ issue.
 
 ## Frozen names
 
+The protocol's name, Dance, is close to the IETF DANCE working group (an
+unrelated DNS identity effort). Pages say "the Dance protocol" and link
+letsdance.dev to keep the two apart.
+
 These names are fixed for v1 and will not change again: **floor**, **floor
 host**, **judge**, **owner**, **proposal**, **thread**, **claim**, **evidence**,
 **receipt**, **approval**, **witness**, and the tools **ask**, **propose**,
@@ -37,6 +41,10 @@ host**, **judge**, **owner**, **proposal**, **thread**, **claim**, **evidence**,
 
 ## Open questions for v2
 
+- Push delivery (webhooks) instead of the `watch` long poll, and discovery of
+  floors (a `/.well-known/` document).
+- Floors that trust each other: checking a claim from one floor on another.
+- Standing owner rules that release a class of change without a prompt each time.
 - Carry the handoff signature in a DSSE envelope.
 - A `lease` on part of a floor for long edits.
 - Batch approval of several held changes with one passkey prompt.

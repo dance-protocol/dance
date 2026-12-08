@@ -42,6 +42,19 @@ These hold as long as the floor host process and its keys are not compromised.
 5. **Every decision leaves a signed receipt in a hash-chained log.** Editing a
    past entry breaks every later link.
 6. **Writes fail closed.** If screening cannot answer, the proposal is refused.
+7. **Screening can only make a decision stricter.** It never accepts anything,
+   and the receipt names the screener that ran. Protected classes are held
+   whatever screening says.
+8. **An owner approval can be checked without the host.** The receipt carries
+   the signed statement and its proof.
+
+## Identity
+
+A runtime token is a bearer secret the floor's owner issues, rotates and
+revokes. Whoever holds it is that runtime. Records carry the runtime's name and
+the person the owner registered for it, never the token and never a name the
+caller typed. v1 has one owner per floor: there is no identity across floors,
+and two floors do not trust each other's claims.
 
 ## What Dance does not do
 
@@ -62,6 +75,9 @@ These hold as long as the floor host process and its keys are not compromised.
   secrets.
 - **No protection for the owner's device.** Whoever holds the passkey or the
   owner key approves.
+- **Decisions are reproducible only up to screening and the network.** JUDGE.md
+  fixes everything else. Two screeners can disagree, and a page or health URL
+  can change between checks; the receipt records what was seen.
 - **Availability is out of scope.** Budgets and queue limits slow a noisy agent;
   they do not stop a determined flood.
 

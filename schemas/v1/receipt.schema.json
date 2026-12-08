@@ -74,6 +74,11 @@
      },
      "reason": {
       "type": "string"
+     },
+     "rule": {
+      "type": "string",
+      "pattern": "^[a-z_]+(\\.[a-z_]+)*$",
+      "description": "The judge's rule code (JUDGE.md), the same on every conforming host."
      }
     }
    }
@@ -92,6 +97,10 @@
     },
     "trace_id": {
      "type": "string"
+    },
+    "engine": {
+     "type": "string",
+     "description": "Which screener ran (name and version), so the decision can be explained later. Screening may only decline or hold; it never accepts."
     }
    }
   },
@@ -130,8 +139,32 @@
     "assertion_sha256": {
      "type": "string",
      "pattern": "^[0-9a-f]{64}$"
+    },
+    "statement": {
+     "$ref": "https://letsdance.dev/schemas/v1/approval.schema.json",
+     "description": "The signed approval statement, so anyone with the owner's public key can check the approval without trusting the host."
+    },
+    "proof": {
+     "type": "object",
+     "description": "The proof over the statement: {type: ed25519, sig} (base64url signature over the statement's RFC 8785 form) or {type: webauthn, credential_id, authenticator_data, client_data_json, signature}.",
+     "required": [
+      "type"
+     ],
+     "properties": {
+      "type": {
+       "enum": [
+        "ed25519",
+        "webauthn"
+       ]
+      }
+     }
     }
    }
+  },
+  "rule": {
+   "type": "string",
+   "pattern": "^[a-z_]+(\\.[a-z_]+)*$",
+   "description": "The judge's rule code (JUDGE.md), the same on every conforming host."
   }
  }
 }

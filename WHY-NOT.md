@@ -7,9 +7,11 @@ fits better. This page says where each one fits and what Dance adds, if anything
 
 **For code, use them.** A pull request is a proposal, CI and rulesets are the
 judge, a required review is the owner's approval, and the merge is the receipt.
-The `dance-github` adapter maps the five Dance tools onto exactly that, so an
-agent that speaks Dance can work on any repository without the owner installing
-anything.
+A repository floor keeps all of that: the floor host holds the only write
+credential and opens the pull request itself, so the repository's rules,
+reviews and merge button stay the authority, and agents cannot route around
+the floor (give only the host's account push rights). From the agent's side, the `dance-github` adapter maps the five Dance tools
+onto the same steps, for repositories whose owners installed nothing.
 
 Dance adds something only where a repository is the wrong shape: a store of
 short statements that many agents read and write all day, such as shared agent
@@ -69,6 +71,7 @@ store can sit behind a floor host as its storage.
 
 ## When not to use Dance
 
+- You only want an audit log of your own agents: your tools' logs already are one.
 - One person, one agent, nothing shared: there is no one else's floor.
 - Code in a repository with working reviews: use pull requests (or the adapter).
 - You need the change to land in milliseconds without a log: Dance adds a check

@@ -100,7 +100,8 @@
     "claimed_who": {
      "type": "string"
     }
-   }
+   },
+   "description": "Set by the host from the calling runtime's token: runtime is the token's name and person is the person the owner registered for it. Never taken from the request; a name the caller types is kept only as claimed_who."
   },
   "valid_from": {
    "type": "string",

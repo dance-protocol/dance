@@ -12,13 +12,18 @@
   },
   {
    "file": "examples/v1/claim.json",
-   "expected": "{\"about\":\"release/main-freeze\",\"evidence\":[{\"commit\":\"9057d2e\",\"live\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"repo\":\"example-org/app\",\"type\":\"deployed_includes\"}],\"floor\":\"dance:example.com/team-notes\",\"holds_until\":{\"commit\":\"9057d2e\",\"live\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"repo\":\"example-org/app\",\"type\":\"deployed_includes\"},\"id\":\"clm_main_freeze\",\"kind\":\"rule\",\"op\":\"retire\",\"proposed_by\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"recorded_at\":\"2026-12-08T09:00:00Z\",\"status\":\"retired\",\"text\":\"Until release 2.4 is live, do not merge new features to main.\",\"type\":\"claim/v1\"}",
-   "sha256": "813875641e602090c07b96793b56533ae002d9e80a29df190abf088356fc91af"
+   "expected": "{\"about\":\"product/export-status\",\"evidence\":[{\"commit\":\"9057d2e\",\"live\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"repo\":\"example-org/app\",\"type\":\"deployed_includes\"}],\"floor\":\"dance:example.com/team-notes\",\"holds_until\":{\"commit\":\"9057d2e\",\"live\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"repo\":\"example-org/app\",\"type\":\"deployed_includes\"},\"id\":\"clm_export_beta\",\"kind\":\"rule\",\"op\":\"retire\",\"proposed_by\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"recorded_at\":\"2026-12-08T09:00:00Z\",\"status\":\"retired\",\"text\":\"Until release 2.4 is live, tell customers the export feature is in beta.\",\"type\":\"claim/v1\"}",
+   "sha256": "164b35bc2723ee1b9a9efa2344fb7b5311e4b20bc24ee093a2167d251362913f"
   },
   {
    "file": "examples/v1/evidence.json",
    "expected": "{\"equals\":\"034f1d0\",\"get\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"type\":\"probe\"}",
    "sha256": "26069cfa02f758f0d9ec13d4b7506ac762ee4acef3185117231aa2f59837522b"
+  },
+  {
+   "file": "examples/v1/floor.json",
+   "expected": "{\"$comment\":\"Example floor: a team's shared agent memory. Rules and config, and anything in a private or finance scope, wait for the owner. Add properties to name the sources the judge may check for a subject.\",\"budget_per_runtime_per_day\":500,\"conditional_expiry_days\":14,\"floor\":\"dance:example.com/team-memory\",\"held_expiry_hours\":72,\"limits\":{\"default\":2000,\"rule\":300},\"properties\":{\"service/live-commit\":{\"evidence\":[{\"get\":\"https://example.com/health\",\"path\":\"deployment.commit\",\"type\":\"probe\"}],\"single\":true}},\"protected\":{\"kinds\":[\"rule\",\"config\"],\"scopes\":[\"private\",\"finance\"]}}",
+   "sha256": "ba0599d9e93b7e629fcdf3b9d87cedfe44746deb550190ec004168fdca4d4d68"
   },
   {
    "file": "examples/v1/handoff.json",
@@ -27,13 +32,13 @@
   },
   {
    "file": "examples/v1/receipt.json",
-   "expected": "{\"claims\":[{\"id\":\"clm_main_freeze\",\"reason\":\"deployed_includes 9057d2e passed\",\"status\":\"retired\"}],\"decided_at\":\"2026-12-08T09:01:00Z\",\"floor\":\"dance:example.com/team-notes\",\"kid\":\"floor-2026-12\",\"log_seq\":42,\"outcome\":\"accepted\",\"prev_hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"screening\":{\"disposition\":\"allow\",\"trace_id\":\"trc_123\"},\"thread\":\"thr_01\",\"type\":\"receipt/v1\"}",
-   "sha256": "9a28b9ccc67b9e6b3ff11b5de36e59997c71fe505572772394794109c101cab0"
+   "expected": "{\"claims\":[{\"id\":\"clm_export_beta\",\"reason\":\"deployed_includes 9057d2e passed\",\"status\":\"retired\"}],\"decided_at\":\"2026-12-08T09:01:00Z\",\"floor\":\"dance:example.com/team-notes\",\"kid\":\"floor-2026-12\",\"log_seq\":42,\"outcome\":\"accepted\",\"prev_hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"screening\":{\"disposition\":\"allow\",\"trace_id\":\"trc_123\"},\"thread\":\"thr_01\",\"type\":\"receipt/v1\"}",
+   "sha256": "94e97e432250cefaafe9611e2e9871e4f7563af56d987d7994b48d6c09ce299b"
   },
   {
    "file": "examples/v1/thread.json",
-   "expected": "{\"floor\":\"dance:example.com/team-notes\",\"id\":\"thr_01\",\"intent\":\"Retire the main-branch freeze; its condition is met.\",\"kind\":\"change\",\"messages\":[{\"at\":\"2026-12-08T09:00:00Z\",\"body\":{\"claims\":[\"clm_main_freeze\"]},\"from\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"kind\":\"proposal\",\"seq\":0}],\"opened_at\":\"2026-12-08T09:00:00Z\",\"proposer\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"state\":\"accepted\",\"type\":\"thread/v1\"}",
-   "sha256": "7544b697cd45bbb739b193c9737641b5aeceb9b8178449f02e69b312c890f810"
+   "expected": "{\"floor\":\"dance:example.com/team-notes\",\"id\":\"thr_01\",\"intent\":\"Retire the export-beta rule; release 2.4 is live.\",\"kind\":\"change\",\"messages\":[{\"at\":\"2026-12-08T09:00:00Z\",\"body\":{\"claims\":[\"clm_export_beta\"]},\"from\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"kind\":\"proposal\",\"seq\":0}],\"opened_at\":\"2026-12-08T09:00:00Z\",\"proposer\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"state\":\"accepted\",\"type\":\"thread/v1\"}",
+   "sha256": "605213d62f97b7c39ef5c9e26d407b81195db2bdff53dfbf9b94cee3174a618a"
   }
  ]
 }

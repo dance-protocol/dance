@@ -4,7 +4,7 @@
  "floor": "dance:example.com/team-notes",
  "kind": "change",
  "state": "accepted",
- "intent": "Retire the main-branch freeze; its condition is met.",
+ "intent": "Retire the export-beta rule; release 2.4 is live.",
  "proposer": {
   "runtime": "claude-code",
   "person": "alex"
@@ -20,7 +20,7 @@
    "at": "2026-12-08T09:00:00Z",
    "body": {
     "claims": [
-     "clm_main_freeze"
+     "clm_export_beta"
     ]
    }
   }

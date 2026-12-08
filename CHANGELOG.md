@@ -1,5 +1,27 @@
 # Changelog
 
+## v1 draft, 2026-12-08 (third revision)
+
+Answers to outside reviews (Grok, Gemini):
+
+- **JUDGE.md, normative:** how a host decides, in order, so two hosts given the
+  same floor rules reach the same decision. Screening may only decline or hold.
+- **rule-codes.json:** fixed rule codes on every hold and decline (`thread.rule`,
+  `receipt.rule`, `receipt.claims[].rule`), and error codes on refusals.
+- **schemas/v1/floor.schema.json:** the floor's rules are part of the spec
+  (protected kinds, scopes and paths; named evidence sources; limits).
+- **receipt.approval** carries the signed statement and its proof, so an
+  approval can be checked with the owner's public key, without the host.
+- **receipt.screening.engine** records which screener ran.
+- **evidence:** `probe`, `deployed_includes`, `record` and `attestation` are
+  normative; `url`, `git` and `run` are host-specific in v1. `git.rev` must be
+  a full commit hash.
+- **Identity:** tokens are issued, rotated and revoked by the floor's owner; v1
+  has one owner per floor and no identity across floors.
+- **brief** and **handoff** are extensions, outside the v1 core, until passkey
+  approval of handoffs exists.
+- **Repository floors:** the host is the only writer and opens the pull request.
+
 ## v1 draft, 2026-12-08 (second revision)
 
 Breaking, while v1 is still a draft:

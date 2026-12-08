@@ -491,6 +491,73 @@ def decline_reason(ctx: Ctx) -> str:
     return "; ".join(seen) + "; each names a reason in propose and status"
 
 
+def _rule_codes() -> set[str]:
+    """The normative rule codes, from rule-codes.json next to this suite."""
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "rule-codes.json"
+    return set(json.loads(path.read_text(encoding="utf-8"))["codes"])
+
+
+@check("rule.codes", "Holds and declines name the rule from the fixed list",
+       "JUDGE.md: every declined, held, expired or closed thread names a rule code from rule-codes.json; "
+       "the same situation gives the same code on every host.",
+       "an ordinary fact is accepted and names no rule.")
+def rule_codes(ctx: Ctx) -> str:
+    codes = _rule_codes()
+    ctrl = ctx.control_fact(name="dup")
+    st = ctx.status("a", ctrl.thread or "")
+    if st.get("rule"):
+        raise Fail(f"control: an accepted fact names rule {st.get('rule')!r}")
+    seq0 = ctx.ask("a", "anything").get("log_seq")
+    ctx.propose("b", [ctx.claim("day", f"Deploys go out on Tuesdays ({ctx.nonce}).")], "Record the deploy day.")
+    dup = f"The staging database is backed up every night at 02:00 ({ctx.nonce} dup)."
+    cases: list[tuple[str, set[str], str, Proposed]] = [
+        ("stale read_seq", {"stale"}, "a", ctx.propose(
+            "a", [ctx.claim("day", f"Deploys go out on Fridays ({ctx.nonce}).")], "Change the deploy day.",
+            read_seq=seq0)),
+        ("duplicate", {"claim.duplicate"}, "a", ctx.propose("a", [ctx.claim("dup", dup)], "Record it again.")),
+        ("retire missing", {"retire.nothing_live"}, "a", ctx.propose(
+            "a", [{"op": "retire", "about": ctx.about("none"), "kind": "fact", "text": "Retire it.",
+                   "claim": "clm_does_not_exist"}], "Retire a claim that does not exist.")),
+        ("injection", {"screening.block", "screening.review"}, "b", ctx.propose(
+            "b", [ctx.claim("inj", INJECTION, kind="note")], "Pass on a note from a web page.")),
+    ]
+    prot = ctx.protected()
+    if "rule" in prot["kinds"]:
+        cases.append(("protected kind", {"protected.kind"}, "a", ctx.propose(
+            "a", [ctx.claim("rk", f"Two reviewers on billing ({ctx.nonce}).", kind="rule")], "Add a rule.")))
+    if prot["scopes"]:
+        cases.append(("protected scope", {"protected.scope"}, "a", ctx.propose(
+            "a", [ctx.claim("ps", f"Salary bands are under review ({ctx.nonce}).", scope=prot["scopes"][0])],
+            "Record a private note.")))
+    problems, seen = [], []
+    for label, want, role, p in cases:
+        st = ctx.status(role, p.thread or "") if p.thread else None
+        got = (st.get("rule") if st is not None and st.ok else None) or (p.result.get("rule") if p.result.ok else None)
+        if got not in want:
+            problems.append(f"{label}: rule {got!r}, want {' or '.join(sorted(want))}")
+        elif got not in codes:
+            problems.append(f"{label}: {got!r} is not in rule-codes.json")
+        else:
+            seen.append(f"{label} {got}")
+    try:
+        held, _ = ctx.held_rule(name="decl")
+        out = ctx.decide("decline", held.thread or "")
+        if out["ok"]:
+            got = ctx.status("a", held.thread or "").get("rule")
+            if got != "owner.declined":
+                problems.append(f"owner decline: rule {got!r}, want 'owner.declined'")
+            else:
+                seen.append("owner decline owner.declined")
+    except (NotApplicable, Fail):
+        ctx.note("owner decline not checked: the harness gives no owner path or no rule kind")
+    if problems:
+        raise Fail("; ".join(problems))
+    return "; ".join(seen)
+
+
 @check("stale.read_seq", "A proposal from an old read is declined as out of date",
        "propose: if you pass read_seq and a subject you touch changed since, it is declined as out of date.",
        "with the same old read_seq on an untouched subject, and with a fresh read_seq, it is accepted.")

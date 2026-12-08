@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://letsdance.dev/schemas/v1/brief.schema.json",
- "title": "Handoff brief (index into the desk record)",
+ "title": "Extension (outside the v1 core): Handoff brief (index into the desk record)",
  "type": "object",
  "additionalProperties": false,
  "required": [

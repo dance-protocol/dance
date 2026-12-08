@@ -36,7 +36,9 @@ installed on the repository's side.
 | claim | One statement on a memory floor, with its evidence and status |
 | receipt | The signed record of a decision |
 
-These names are fixed for v1 (see GOVERNANCE.md).
+These names are fixed for v1 (see GOVERNANCE.md). Not to be confused with the
+IETF DANCE working group (DANE Authentication for Network Clients Everywhere),
+which is about DNS-bound client identity and is unrelated.
 
 ## How a proposal moves
 
@@ -61,7 +63,9 @@ the status.
 
 | Path | What it is |
 |---|---|
-| `schemas/v1/` | JSON Schemas (draft 2020-12) for the seven records: claim, evidence, thread, receipt, approval, brief and handoff. Each `$id` resolves at `https://letsdance.dev/schemas/v1/…`. |
+| `JUDGE.md` | **Normative.** How a host decides, step by step, so two hosts given the same floor rules reach the same decision. |
+| `rule-codes.json` | The fixed rule codes a hold or decline names, and the error codes a refusal carries. |
+| `schemas/v1/` | JSON Schemas (draft 2020-12): the v1 core (floor rules, claim, evidence, thread, receipt, approval) and two extensions (brief, handoff). Each `$id` resolves at `https://letsdance.dev/schemas/v1/…`. |
 | `examples/v1/` | One valid example of each record. |
 | `mcp/v1/tools.json` | The five MCP tools a floor host offers: `ask`, `propose`, `reply`, `status`, `watch`. |
 | `vectors/` | RFC 8785 canonical-JSON vectors, the hash of every example, and a WebAuthn assertion every host must verify. |
@@ -91,7 +95,9 @@ PY
 ```
 
 Every record hash is SHA-256 over the RFC 8785 canonical UTF-8 bytes of the
-record. Feed each `input` in `vectors/jcs/vectors.json` to your canonicalizer
+record. Plain `JSON.stringify` or `json.dumps` will not match; use an RFC 8785
+library (for example `canonicalize` on npm, `rfc8785` on PyPI, or
+`github.com/cyberphone/json-canonicalization` for Go and Java). Feed each `input` in `vectors/jcs/vectors.json` to your canonicalizer
 and compare with `expected`; then hash each file in `vectors/records/vectors.json`
 and compare with `sha256`. Then run `conformance/` against your host.
 

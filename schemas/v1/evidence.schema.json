@@ -30,7 +30,8 @@
       "boolean"
      ]
     }
-   }
+   },
+   "description": "Normative. The host fetches `get` only if the floor schema names that exact URL and path for the claim's subject, through an egress guard that refuses private, loopback and link-local addresses, and compares the JSON value at `path` with `equals` as strings."
   },
   {
    "type": "object",
@@ -59,7 +60,8 @@
      "type": "string",
      "pattern": "^[0-9a-f]{7,40}$"
     }
-   }
+   },
+   "description": "Normative. The host reads the live commit from `live`/`path` (a URL and path the floor schema names for the subject) and checks that `commit` is an ancestor of it in its own clone of `repo`."
   },
   {
    "type": "object",
@@ -79,7 +81,9 @@
      "type": "string"
     },
     "rev": {
-     "type": "string"
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$",
+     "description": "A full commit hash. Branch names and tags move, so they are not evidence."
     },
     "path": {
      "type": "string"
@@ -88,7 +92,8 @@
      "type": "string",
      "minLength": 1
     }
-   }
+   },
+   "description": "Not normative in v1: hosts may check it, and two hosts need not agree."
   },
   {
    "type": "object",
@@ -114,7 +119,8 @@
      "type": "string",
      "pattern": "^[0-9a-f]{64}$"
     }
-   }
+   },
+   "description": "Not normative in v1. A page can change: the host records the page hash it saw, and the check holds only for that moment. Earns at most supported."
   },
   {
    "type": "object",
@@ -143,7 +149,8 @@
      "type": "string",
      "description": "The held thread this approval was verified for. An approval counts only while the floor host applies that thread."
     }
-   }
+   },
+   "description": "An owner approval the host verified itself for this very thread. It has no signature of its own: the signed statement and proof are in the receipt (receipt.approval). A host ignores an attestation it did not verify for the thread it is applying."
   },
   {
    "type": "object",
@@ -171,7 +178,8 @@
      "type": "string",
      "pattern": "^[0-9a-f]{64}$"
     }
-   }
+   },
+   "description": "Not normative in v1; the reference host does not check it."
   },
   {
    "type": "object",
@@ -181,7 +189,7 @@
     "thread",
     "quote"
    ],
-   "description": "A quote that appears word for word in a message of a thread on this floor that the floor accepted. The floor host checks its own log. It shows the words were recorded and accepted here, not that they are true, so it earns at most supported.",
+   "description": "Normative. The quote appears word for word in a message of a thread on this floor whose state is accepted, accepted_modified or done. Earns at most supported.",
    "properties": {
     "type": {
      "const": "record"

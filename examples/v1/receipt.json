@@ -7,7 +7,7 @@
  "outcome": "accepted",
  "claims": [
   {
-   "id": "clm_main_freeze",
+   "id": "clm_export_beta",
    "status": "retired",
    "reason": "deployed_includes 9057d2e passed"
   }

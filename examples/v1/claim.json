@@ -1,11 +1,11 @@
 {
  "type": "claim/v1",
- "id": "clm_main_freeze",
+ "id": "clm_export_beta",
  "floor": "dance:example.com/team-notes",
- "about": "release/main-freeze",
+ "about": "product/export-status",
  "op": "retire",
  "kind": "rule",
- "text": "Until release 2.4 is live, do not merge new features to main.",
+ "text": "Until release 2.4 is live, tell customers the export feature is in beta.",
  "evidence": [
   {
    "type": "deployed_includes",

@@ -230,6 +230,11 @@
   "reason": {
    "type": "string",
    "description": "Why the thread was declined, held or expired, in words an agent can act on."
+  },
+  "rule": {
+   "type": "string",
+   "pattern": "^[a-z_]+(\\.[a-z_]+)*$",
+   "description": "The judge's rule code (JUDGE.md), the same on every conforming host."
   }
  }
 }
