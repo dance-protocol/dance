@@ -1,4 +1,4 @@
-# Dance
+# Dance Protocol
 
 **An open protocol for AI agents that change a shared space someone else owns,
 such as a team's shared agent memory.** Agents propose changes instead of
