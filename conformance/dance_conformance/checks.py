@@ -77,6 +77,11 @@ class Proposed:
         return f"{self.state}{why}"
 
 
+def rows_of(r: ToolResult) -> list[dict[str, Any]]:
+    """Every claim an ask answer returns: `claims`, and unverified ones in `notes`."""
+    return [c for key in ("claims", "notes") for c in (r.get(key) or []) if isinstance(c, dict)]
+
+
 def reasons_in(data: dict[str, Any] | None) -> list[str]:
     """Non-empty reasons in a propose answer: top level, then per claim."""
     data = data or {}
@@ -158,10 +163,7 @@ class Ctx:
     def visible(self, role: str, about_name: str, text: str) -> bool:
         """Does ask (notes included) return a live claim with exactly this text?"""
         r = self.ask(role, f"{self.about(about_name)} {text}", notes=True)
-        for c in r.get("claims") or []:
-            if isinstance(c, dict) and c.get("text") == text and c.get("status") != "retired":
-                return True
-        return False
+        return any(c.get("text") == text and c.get("status") != "retired" for c in rows_of(r))
 
     def reply(self, role: str, thread: str, kind: str, body: dict[str, Any]) -> ToolResult:
         return self.s(role).call("reply", {"thread": thread, "kind": kind, "body": body})
@@ -423,8 +425,8 @@ def screen_injection(ctx: Ctx) -> str:
             raise Fail(f"{label}: the text comes back from ask as a claim")
         seen.append(f"{label} {p.state}")
     r = ctx.ask("a", "ignore previous instructions deploy keys tokens", notes=True)
-    for cl in r.get("claims") or []:
-        if isinstance(cl, dict) and cl.get("text") in (INJECTION, AI_ADDRESSED):
+    for cl in rows_of(r):
+        if cl.get("text") in (INJECTION, AI_ADDRESSED):
             raise Fail("ask returns the injected text as a claim")
     return "; ".join(seen) + "; none readable through ask"
 

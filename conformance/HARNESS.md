@@ -129,7 +129,7 @@ The suite reads these fields:
 
 | Tool | Fields |
 |---|---|
-| `ask` | `log_seq` (integer), `claims[].text`, `claims[].status`, and `rules.protected_kinds` / `rules.protected_scopes` if present |
+| `ask` | `log_seq` (integer), `claims[].text` and `claims[].status` (and the same in `notes[]`), and `rules.protected_kinds` / `rules.protected_scopes` if present |
 | `propose` | `thread`, `outcome` (or `state`), `reason`, `claims[].reason`, `claims[].status` |
 | `status` | `id`, `state`, `proposer.runtime`, `reason`, `messages[].seq`, `messages[].from.runtime`, `messages[].body` |
 | `watch` | `state`, `timed_out`, `messages` |
