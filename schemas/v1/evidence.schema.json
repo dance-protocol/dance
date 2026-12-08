@@ -138,6 +138,10 @@
     "assertion_sha256": {
      "type": "string",
      "pattern": "^[0-9a-f]{64}$"
+    },
+    "thread": {
+     "type": "string",
+     "description": "The held thread this approval was verified for. An approval counts only while the floor host applies that thread."
     }
    }
   },
@@ -166,6 +170,32 @@
     "provenance_sha256": {
      "type": "string",
      "pattern": "^[0-9a-f]{64}$"
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "type",
+    "thread",
+    "quote"
+   ],
+   "description": "A quote that appears word for word in a message of a thread on this floor that the floor accepted. The floor host checks its own log. It shows the words were recorded and accepted here, not that they are true, so it earns at most supported.",
+   "properties": {
+    "type": {
+     "const": "record"
+    },
+    "thread": {
+     "type": "string"
+    },
+    "seq": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "quote": {
+     "type": "string",
+     "minLength": 1
     }
    }
   }

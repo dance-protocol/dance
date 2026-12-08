@@ -95,17 +95,29 @@
     }
    }
   },
-  "steward": {
+  "applied_rev": {
+   "type": "string"
+  },
+  "decided_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "kid": {
+   "type": "string"
+  },
+  "approval": {
    "type": "object",
    "additionalProperties": false,
    "required": [
     "person",
-    "credential_id",
-    "challenge_sha256",
     "assertion_sha256"
    ],
+   "description": "Present when the owner's approval released a held change: who approved, and the hash of the proof (a passkey assertion or a key signature) kept in the floor's log.",
    "properties": {
     "person": {
+     "type": "string"
+    },
+    "approval_id": {
      "type": "string"
     },
     "credential_id": {
@@ -120,16 +132,6 @@
      "pattern": "^[0-9a-f]{64}$"
     }
    }
-  },
-  "applied_rev": {
-   "type": "string"
-  },
-  "decided_at": {
-   "type": "string",
-   "format": "date-time"
-  },
-  "kid": {
-   "type": "string"
   }
  }
 }

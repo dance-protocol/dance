@@ -1,12 +1,10 @@
 {
  "v": 1,
- "purpose": "parse-steward-decision",
- "rp_id": "steward.example.com",
- "floor": "dance:example.com/team-notes",
- "item": "thr_01",
+ "purpose": "decide",
+ "rp_id": "approve.example.com",
+ "request_id": "thr_01",
  "change_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
  "decision": "approve",
  "nonce": "n0nce-1234567890ab",
- "issued_at": "2026-12-08T09:00:00Z",
- "expires_at": "2026-12-08T09:05:00Z"
+ "issued_at": "2026-12-08T09:00:00Z"
 }

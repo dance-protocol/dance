@@ -2,8 +2,8 @@
  "cases": [
   {
    "file": "examples/v1/approval.json",
-   "expected": "{\"change_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"decision\":\"approve\",\"expires_at\":\"2026-12-08T09:05:00Z\",\"floor\":\"dance:example.com/team-notes\",\"issued_at\":\"2026-12-08T09:00:00Z\",\"item\":\"thr_01\",\"nonce\":\"n0nce-1234567890ab\",\"purpose\":\"parse-steward-decision\",\"rp_id\":\"steward.example.com\",\"v\":1}",
-   "sha256": "42af4a109bf1a63b6fcba8a151dd2e8ea86897c4e5991a722d7b704dd2c85544"
+   "expected": "{\"change_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"decision\":\"approve\",\"issued_at\":\"2026-12-08T09:00:00Z\",\"nonce\":\"n0nce-1234567890ab\",\"purpose\":\"decide\",\"request_id\":\"thr_01\",\"rp_id\":\"approve.example.com\",\"v\":1}",
+   "sha256": "2a7bc2a59af9a8cfb6c78606bea2fd2e937f4ccb300391a5eeb64435f9349151"
   },
   {
    "file": "examples/v1/brief.json",
