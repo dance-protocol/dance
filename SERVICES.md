@@ -9,7 +9,8 @@ ships a local version of each that needs no account.
 Reads text that will be stored where other agents read it, and says whether it
 reads as instructions aimed at an AI reader.
 
-- **Input:** the text of a proposal (intent, claim texts, file contents) or a reply.
+- **Input:** the text of a proposal (intent, claim texts, string values, file
+  contents) or a reply.
 - **Output:** one of `allow`, `report`, `review`, `block`.
 - **Failure:** if the screener cannot answer, the host refuses the write.
 - **The host's rule:** `block` is declined. `review` is declined with the reason
