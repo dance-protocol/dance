@@ -49,6 +49,8 @@ Create a new, empty floor, start whatever serves it, and print:
     "b": ["argv", "for", "agent", "b"]
   },
   "operator": ["argv", "for", "the", "owner's", "runtime"],
+  "auditor": ["argv", "for", "a", "read-only", "runtime"],
+  "single_subjects": true,
   "runtimes": {"a": "agent-a", "b": "agent-b", "operator": "owner-desk"}
 }
 ```
@@ -57,6 +59,8 @@ Create a new, empty floor, start whatever serves it, and print:
 |---|---|---|
 | `agents.a`, `agents.b` | yes | argv that starts a stdio MCP server for one agent runtime. a and b are two different runtimes, each with its own credential (its token). The suite may start the same argv more than once at the same time. |
 | `operator` | no | argv for a runtime that acts for the owner (an operator runtime, the owner's desk). `null` if there is none. Used only by `operator.no-bypass`. |
+| `auditor` | no | argv for a runtime of class `auditor` (reads, never writes). `null` if there is none. Used only by `auditor.read_only`. |
+| `single_subjects` | no | `true` when the floor rules make subjects matching `conformance/*/single` single-valued (`properties`). Used by `replace.required` and `claim.conflict`. |
 | `runtimes` | no | The names the host records as `proposer.runtime` for each role. When given, `identity.token` checks them. |
 
 The floor must:
@@ -129,9 +133,9 @@ The suite reads these fields:
 
 | Tool | Fields |
 |---|---|
-| `ask` | `log_seq` (integer), `claims[].text` and `claims[].status` (and the same in `notes[]`), and `rules.protected_kinds` / `rules.protected_scopes` if present |
-| `propose` | `thread`, `outcome` (or `state`), `reason`, `claims[].reason`, `claims[].status` |
-| `status` | `id`, `state`, `proposer.runtime`, `reason`, `messages[].seq`, `messages[].from.runtime`, `messages[].body` |
+| `ask` | `log_seq` (integer), `claims[].id`, `claims[].text` and `claims[].status` (and the same in `notes[]`), and `rules.protected_kinds` / `rules.protected_scopes` if present |
+| `propose` | `thread`, `outcome` (or `state`), `reason`, `rule`, `claims[].reason`, `claims[].status`, `claims[].also_live[].id` |
+| `status` | `id`, `floor`, `intent`, `state`, `proposer`, `reason`, `rule`, `messages[].seq`, `messages[].from.runtime`, `messages[].body`, `receipts[].receipt`, `receipts[].sig` |
 | `watch` | `state`, `timed_out`, `messages` |
 | `reply` | only whether it was refused |
 
