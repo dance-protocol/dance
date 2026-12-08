@@ -34,10 +34,13 @@ The protocol's name, Dance, is close to the IETF DANCE working group (an
 unrelated DNS identity effort). Pages say "the Dance protocol" and link
 letsdance.dev to keep the two apart.
 
-These names are fixed for v1 and will not change again: **floor**, **dance
-master**, **judge**, **owner**, **proposal**, **thread**, **claim**, **evidence**,
-**receipt**, **approval**, **witness**, and the tools **ask**, **propose**,
-**reply**, **status**, **watch**. The plain meaning of each is in the README.
+The current names are **floor**, **dance master**, **judge**, **owner**,
+**proposal**, **thread**, **claim**, **evidence**, **receipt**, **approval**,
+**witness**, and the tools **ask**, **propose**, **reply**, **status**, **watch**.
+The plain meaning of each is in the README. v1 is still a draft, so a name may
+change before v1 is final; any change is listed in the CHANGELOG with the old
+and new name. The aim is to settle the names when v1 is final and keep them
+from then on.
 
 ## Open questions for v2
 
