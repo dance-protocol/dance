@@ -1,0 +1,34 @@
+{
+ "cases": [
+  {
+   "file": "examples/v1/approval.json",
+   "expected": "{\"change_hash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"decision\":\"approve\",\"expires_at\":\"2026-12-08T09:05:00Z\",\"floor\":\"dance:example.com/team-notes\",\"issued_at\":\"2026-12-08T09:00:00Z\",\"item\":\"thr_01\",\"nonce\":\"n0nce-1234567890ab\",\"purpose\":\"parse-steward-decision\",\"rp_id\":\"steward.example.com\",\"v\":1}",
+   "sha256": "42af4a109bf1a63b6fcba8a151dd2e8ea86897c4e5991a722d7b704dd2c85544"
+  },
+  {
+   "file": "examples/v1/brief.json",
+   "expected": "{\"acceptance\":[\"All tests in tests/limit.test.ts pass\"],\"assumptions\":[{\"checked\":false,\"what\":\"Staging Redis is 7.0 or later\"}],\"boundaries\":[\"No deploys\"],\"dead_ends\":[{\"code_state\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"tried\":\"npm i rate-limiter-flexible\",\"why_not\":\"MOVED errors with the cluster wrapper\"}],\"decisions\":[{\"what\":\"Use one EVALSHA call\",\"why\":\"Avoids a race between ZREMRANGEBYSCORE and ZCARD\"}],\"done\":[{\"proof\":\"commit 16af41b\",\"what\":\"Lua script added\"}],\"from\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"goal\":\"Move the rate limiter to Redis without breaking middleware tests.\",\"open\":[{\"check\":\"npm test -- tests/limit.test.ts\",\"step\":\"Finish the fail-closed branch\"}],\"refs\":{\"branch\":\"feat/rate-limiter\",\"head\":\"16af41b\",\"repo\":\"org/service\"},\"type\":\"brief/v1\",\"work_item\":\"wi_ratelimit\",\"written_at\":\"2026-12-08T09:00:00Z\"}",
+   "sha256": "5ff5be8f49bbb7e00b4168f4704f27c742dcb78f19aa212abf492b8e346ab5aa"
+  },
+  {
+   "file": "examples/v1/claim.json",
+   "expected": "{\"about\":\"release/main-freeze\",\"evidence\":[{\"commit\":\"9057d2e\",\"live\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"repo\":\"example-org/app\",\"type\":\"deployed_includes\"}],\"floor\":\"dance:example.com/team-notes\",\"holds_until\":{\"commit\":\"9057d2e\",\"live\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"repo\":\"example-org/app\",\"type\":\"deployed_includes\"},\"id\":\"clm_main_freeze\",\"kind\":\"rule\",\"op\":\"retire\",\"proposed_by\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"recorded_at\":\"2026-12-08T09:00:00Z\",\"status\":\"retired\",\"text\":\"Until release 2.4 is live, do not merge new features to main.\",\"type\":\"claim/v1\"}",
+   "sha256": "813875641e602090c07b96793b56533ae002d9e80a29df190abf088356fc91af"
+  },
+  {
+   "file": "examples/v1/evidence.json",
+   "expected": "{\"equals\":\"034f1d0\",\"get\":\"https://app.example.com/health\",\"path\":\"deployment.commit\",\"type\":\"probe\"}",
+   "sha256": "26069cfa02f758f0d9ec13d4b7506ac762ee4acef3185117231aa2f59837522b"
+  },
+  {
+   "file": "examples/v1/receipt.json",
+   "expected": "{\"claims\":[{\"id\":\"clm_main_freeze\",\"reason\":\"deployed_includes 9057d2e passed\",\"status\":\"retired\"}],\"decided_at\":\"2026-12-08T09:01:00Z\",\"floor\":\"dance:example.com/team-notes\",\"kid\":\"floor-2026-12\",\"log_seq\":42,\"outcome\":\"accepted\",\"prev_hash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"screening\":{\"disposition\":\"allow\",\"trace_id\":\"trc_123\"},\"thread\":\"thr_01\",\"type\":\"receipt/v1\"}",
+   "sha256": "9a28b9ccc67b9e6b3ff11b5de36e59997c71fe505572772394794109c101cab0"
+  },
+  {
+   "file": "examples/v1/thread.json",
+   "expected": "{\"floor\":\"dance:example.com/team-notes\",\"id\":\"thr_01\",\"intent\":\"Retire the main-branch freeze; its condition is met.\",\"kind\":\"change\",\"messages\":[{\"at\":\"2026-12-08T09:00:00Z\",\"body\":{\"claims\":[\"clm_main_freeze\"]},\"from\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"kind\":\"proposal\",\"seq\":0}],\"opened_at\":\"2026-12-08T09:00:00Z\",\"proposer\":{\"person\":\"alex\",\"runtime\":\"claude-code\"},\"state\":\"accepted\",\"type\":\"thread/v1\"}",
+   "sha256": "7544b697cd45bbb739b193c9737641b5aeceb9b8178449f02e69b312c890f810"
+  }
+ ]
+}

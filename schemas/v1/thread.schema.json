@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://letsdance.dev/schemas/v1/thread.schema.json",
+  "title": "A proposal thread on a floor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "floor",
+    "kind",
+    "state",
+    "intent",
+    "proposer",
+    "messages",
+    "opened_at"
+  ],
+  "properties": {
+    "type": {
+      "const": "thread/v1"
+    },
+    "id": {
+      "type": "string"
+    },
+    "floor": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "change",
+        "flag",
+        "task"
+      ]
+    },
+    "state": {
+      "enum": [
+        "open",
+        "needs_info",
+        "held",
+        "accepted",
+        "accepted_modified",
+        "declined",
+        "withdrawn",
+        "expired",
+        "working",
+        "done",
+        "failed",
+        "returned"
+      ]
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proposer": {
+      "type": "object",
+      "required": [
+        "runtime",
+        "person"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "person": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claimed_who": {
+          "type": "string"
+        }
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "kind",
+          "from",
+          "at",
+          "body"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "enum": [
+              "proposal",
+              "question",
+              "answer",
+              "revision",
+              "counter",
+              "decision",
+              "result"
+            ]
+          },
+          "from": {
+            "type": "object",
+            "required": [
+              "runtime",
+              "person"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "runtime": {
+                "type": "string",
+                "minLength": 1
+              },
+              "person": {
+                "type": "string",
+                "minLength": 1
+              },
+              "claimed_who": {
+                "type": "string"
+              }
+            }
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "body": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "opened_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "maxItems": 8,
+      "description": "Runtimes besides the proposer that may read and reply in this thread (live agent conversation)."
+    }
+  }
+}

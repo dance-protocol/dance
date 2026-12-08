@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://letsdance.dev/schemas/v1/approval.schema.json",
+ "title": "Steward decision challenge preimage (hashed into the WebAuthn challenge)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "v",
+  "purpose",
+  "rp_id",
+  "floor",
+  "item",
+  "change_hash",
+  "decision",
+  "nonce",
+  "issued_at",
+  "expires_at"
+ ],
+ "properties": {
+  "v": {
+   "const": 1
+  },
+  "purpose": {
+   "enum": [
+    "parse-steward-decision",
+    "parse-steward-view",
+    "dance-enrol"
+   ]
+  },
+  "rp_id": {
+   "type": "string"
+  },
+  "floor": {
+   "type": "string"
+  },
+  "item": {
+   "type": "string"
+  },
+  "change_hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "decision": {
+   "enum": [
+    "approve",
+    "decline",
+    "view"
+   ]
+  },
+  "nonce": {
+   "type": "string",
+   "minLength": 16
+  },
+  "issued_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "expires_at": {
+   "type": "string",
+   "format": "date-time"
+  }
+ }
+}
