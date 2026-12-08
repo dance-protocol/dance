@@ -12,7 +12,7 @@ The v1 draft specification, as files you can validate and hash against:
 
 | Path | What it is |
 |---|---|
-| `schemas/v1/` | JSON Schemas (draft 2020-12) for the six records: claim, evidence, thread, receipt, approval and brief. Each `$id` resolves at `https://letsdance.dev/schemas/v1/…`. |
+| `schemas/v1/` | JSON Schemas (draft 2020-12) for the seven records: claim, evidence, thread, receipt, approval, brief and handoff. Each `$id` resolves at `https://letsdance.dev/schemas/v1/…`. |
 | `examples/v1/` | One valid example of each record. |
 | `mcp/v1/tools.json` | The MCP tools a floor host offers an agent: `ask`, `propose`, `reply`, `status` and `watch`. |
 | `vectors/jcs/` | 250 RFC 8785 canonical-JSON test vectors, generated with JavaScript as the reference. |
