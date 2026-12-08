@@ -2,7 +2,7 @@
 
 ## Who maintains Dance
 
-Kurultai Labs LLC maintains the specification and the reference floor host.
+Kurultai Labs LLC maintains the specification and the reference dance master.
 Kurultai Labs also makes Parse (parsethis.ai), which sells a screener, a
 passkey decision page and a witness that fill Dance's service interfaces. That
 is a conflict of interest, so these rules hold:
@@ -34,8 +34,8 @@ The protocol's name, Dance, is close to the IETF DANCE working group (an
 unrelated DNS identity effort). Pages say "the Dance protocol" and link
 letsdance.dev to keep the two apart.
 
-These names are fixed for v1 and will not change again: **floor**, **floor
-host**, **judge**, **owner**, **proposal**, **thread**, **claim**, **evidence**,
+These names are fixed for v1 and will not change again: **floor**, **dance
+master**, **judge**, **owner**, **proposal**, **thread**, **claim**, **evidence**,
 **receipt**, **approval**, **witness**, and the tools **ask**, **propose**,
 **reply**, **status**, **watch**. The plain meaning of each is in the README.
 

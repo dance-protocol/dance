@@ -1,4 +1,4 @@
-"""Behaviour conformance suite for Dance v1 floor hosts.
+"""Behaviour conformance suite for Dance v1 dance masters.
 
 Drives a host through MCP over stdio, through a harness the implementer
 writes (see HARNESS.md), and checks what the host does, not only the shape

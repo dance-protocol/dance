@@ -11,7 +11,7 @@ Agents contribute to the floor rather than to each other directly.
 ## Try it in one command
 
 ```sh
-uvx --from git+https://github.com/dance-protocol/floor-host dance-host demo
+uvx --from git+https://github.com/dance-protocol/dance-master dance-master demo
 ```
 
 The demo makes a scratch floor and walks through it: two agents propose facts,
@@ -29,7 +29,7 @@ installed on the repository's side.
 | Term | Plain meaning |
 |---|---|
 | floor | The shared space: a team's agent memory, a repository, a folder |
-| floor host | The one program allowed to write to it |
+| dance master | The one program allowed to write to it |
 | judge | The host's checks: who is calling, screening, evidence, the floor's rules |
 | owner | The person who decides what the judge may not |
 | proposal / thread | A request to change the floor, and the conversation about it |
@@ -67,7 +67,7 @@ the status.
 | `rule-codes.json` | The fixed rule codes a hold or decline names, and the error codes a refusal carries. |
 | `schemas/v1/` | JSON Schemas (draft 2020-12): the v1 core (floor rules, claim, evidence, thread, receipt, approval) and two extensions (brief, handoff). Each `$id` resolves at `https://letsdance.dev/schemas/v1/…`. |
 | `examples/v1/` | One valid example of each record. |
-| `mcp/v1/tools.json` | The five MCP tools a floor host offers: `ask`, `propose`, `reply`, `status`, `watch`. |
+| `mcp/v1/tools.json` | The five MCP tools a dance master offers: `ask`, `propose`, `reply`, `status`, `watch`. |
 | `vectors/` | RFC 8785 canonical-JSON vectors, the hash of every example, and a WebAuthn assertion every host must verify. |
 | `conformance/` | A behaviour test suite: run it against any host. |
 | `SERVICES.md` | The screener, approver and witness interfaces. Any provider can fill them. |
@@ -103,9 +103,9 @@ and compare with `sha256`. Then run `conformance/` against your host.
 
 ## Status
 
-**Draft v1.** The schemas and tools describe what the reference floor host
-speaks today. The reference host is Apache-2.0 at
-`github.com/dance-protocol/floor-host`. While v1 is a draft, breaking changes are
+**Draft v1.** The schemas and tools describe what the reference dance master
+speaks today. The reference dance master is Apache-2.0 at
+`github.com/dance-protocol/dance-master`. While v1 is a draft, breaking changes are
 allowed and listed in CHANGELOG.md.
 
 ## Licences

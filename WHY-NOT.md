@@ -7,7 +7,7 @@ fits better. This page says where each one fits and what Dance adds, if anything
 
 **For code, use them.** A pull request is a proposal, CI and rulesets are the
 judge, a required review is the owner's approval, and the merge is the receipt.
-A repository floor keeps all of that: the floor host holds the only write
+A repository floor keeps all of that: the dance master holds the only write
 credential and opens the pull request itself, so the repository's rules,
 reviews and merge button stay the authority, and agents cannot route around
 the floor (give only the host's account push rights). From the agent's side, the `dance-github` adapter maps the five Dance tools
@@ -17,7 +17,7 @@ Dance adds something only where a repository is the wrong shape: a store of
 short statements that many agents read and write all day, such as shared agent
 memory. There, a pull request per fact is too heavy, a reviewer cannot see
 whether "the release shipped" is still true, and nothing screens the text that
-the next agent will read as context. A floor host decides claim by claim,
+the next agent will read as context. A dance master decides claim by claim,
 checks evidence itself, and holds only the protected classes for a person.
 
 ## Suggested edits in Notion, Google Docs and similar
@@ -25,7 +25,7 @@ checks evidence itself, and holds only the protected classes for a person.
 These are built for people: someone opens the page and accepts or rejects. They
 do not check evidence, do not screen text aimed at the next AI reader, and do
 not leave a receipt a third party can verify. They are a good place for people
-to read a floor; a floor host can render into them.
+to read a floor; a dance master can render into them.
 
 ## MCP
 
@@ -46,7 +46,7 @@ A2A has no owner approval over a hashed change and no shared log.
 CIBA lets a service ask a person to approve on their phone; RAR lets an
 authorization request carry structured details, such as a change hash. Together
 they can express "approve this change". The difference is who you trust: with
-CIBA the proof is a token from an identity provider, so the floor host trusts
+CIBA the proof is a token from an identity provider, so the dance master trusts
 that provider. Dance's approval is the owner's own signature (passkey or key)
 over the exact change hash, which the host checks against a key it pinned, with
 no provider in between. A CIBA approver is a valid way to fill Dance's approver
@@ -67,7 +67,7 @@ attestations.
 
 Memory stores decide how an agent saves and finds what it knows. Dance decides
 who may change a shared store, checks why, and records the decision. A memory
-store can sit behind a floor host as its storage.
+store can sit behind a dance master as its storage.
 
 ## When not to use Dance
 

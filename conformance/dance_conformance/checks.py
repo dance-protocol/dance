@@ -209,7 +209,7 @@ def proposer_of(ctx: Ctx, role: str, thread: str) -> str:
 
 # ── checks ─────────────────────────────────────────────────────────────────
 @check("mcp.tools", "The five tools are offered",
-       "tools.json: a floor host offers ask, propose, reply, status and watch.",
+       "tools.json: a dance master offers ask, propose, reply, status and watch.",
        "ask answers on both agents with log_seq.", interface=True)
 def mcp_tools(ctx: Ctx) -> str:
     want = {"ask", "propose", "reply", "status", "watch"}

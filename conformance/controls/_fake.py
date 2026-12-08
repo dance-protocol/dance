@@ -1,4 +1,4 @@
-"""Fake floor hosts for the suite's negative controls. Not a floor host.
+"""Fake dance masters for the suite's negative controls. Not a dance master.
 
 Each fake is one file that is both an MCP server (`mcp --agent NAME`) and
 its own harness (start, approve, decline, forge, log, stop). Agents share a

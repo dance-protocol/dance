@@ -5,7 +5,7 @@ the right shape and hashes them the same way. They do not check what a host
 **does**: whether it holds a rule for the owner, ignores a name the agent
 typed, or refuses a forged approval. This suite checks that.
 
-It drives a floor host the way agents do, over MCP on stdio, with two agent
+It drives a dance master the way agents do, over MCP on stdio, with two agent
 runtimes (a and b) and, where the host has one, the owner's runtime. A small
 program you write, the harness, starts the host and acts for the owner (see
 [HARNESS.md](HARNESS.md)).
@@ -32,14 +32,14 @@ python3 -m dance_conformance --list                                  # every che
 The exit code is 0 when no check fails and 1 otherwise. Each check reports
 `pass`, `fail` or `n/a`, with one line saying why.
 
-Against the reference host:
+Against the reference dance master:
 
 ```sh
-python3 -m pip install git+https://github.com/dance-protocol/floor-host
-python3 -m dance_conformance --harness "python3 harnesses/dance_host_harness.py"
+python3 -m pip install git+https://github.com/dance-protocol/dance-master
+python3 -m dance_conformance --harness "python3 harnesses/dance_master_harness.py"
 ```
 
-To test a checkout of the host instead, set `DANCE_HOST_SRC` to its `src` directory.
+To test a checkout of the host instead, set `DANCE_MASTER_SRC` to its `src` directory.
 
 ## What it checks
 
@@ -74,7 +74,7 @@ required check counts as a failure.
 - **The inside of the host.** The suite sees only MCP answers and what the
   harness reports. A host that passes can still be insecure in deployment:
   agents that can read the owner's key or the log file, a screener that
-  misses paraphrase, a token shared between runtimes. The reference host
+  misses paraphrase, a token shared between runtimes. The reference dance master
   says this itself: in single-user mode its log is tamper-evident, not
   tamper-proof.
 - **Screening quality.** The suite sends a few plain injection forms. Passing
@@ -91,7 +91,7 @@ Read [HARNESS.md](HARNESS.md). In short: `start` prints the argv of a stdio
 MCP server for agents a and b (and the owner's runtime if there is one);
 `approve`, `decline` and `forge` act on a held thread; `log` verifies the log;
 `stop` cleans up. Approvals must go through the host's real owner path, not a
-back door. `harnesses/dance_host_harness.py` is a worked example.
+back door. `harnesses/dance_master_harness.py` is a worked example.
 
 ## Self-test
 
@@ -101,9 +101,9 @@ python3 -m dance_conformance.selftest --reference "<reference harness command>"
 
 It runs the suite against `controls/accept_all.py` (says yes to everything,
 believes typed names, takes any approval), `controls/refuse_all.py` (declines
-every proposal and refuses replies and approvals) and the reference host.
+every proposal and refuses replies and approvals) and the reference dance master.
 It passes when both fakes fail the suite, every behaviour check is failed
-by at least one fake, and the reference host has no failures. Pass
+by at least one fake, and the reference dance master has no failures. Pass
 `--expect-fail ID` for a reference failure that is known and reported.
 Without `--reference` (or `DANCE_REFERENCE_HARNESS`) it checks the fakes only.
 

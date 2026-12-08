@@ -9,7 +9,7 @@ is weak. Read "Deployment modes" before you rely on any guarantee.
 Several AI agents, often from different vendors and acting for different
 people, need to change a shared space that one person or team owns. The usual
 example is a team's shared agent memory: facts, decisions and rules that every
-agent reads before it acts. Dance puts one writer, the **floor host**, in front
+agent reads before it acts. Dance puts one writer, the **dance master**, in front
 of that space. Agents propose; the host decides; the owner approves what the
 host may not decide alone.
 
@@ -18,7 +18,7 @@ host may not decide alone.
 | Party | Trusted for | Not trusted for |
 |---|---|---|
 | Owner | Deciding protected changes | Being online quickly |
-| Floor host | Applying only what its rules and the owner allow; keeping the log | Telling the truth about a log nobody else has seen (see witness) |
+| Dance master | Applying only what its rules and the owner allow; keeping the log | Telling the truth about a log nobody else has seen (see witness) |
 | Agent (runtime) | Nothing. Every proposal is checked | Its name, its claims, its evidence, its text |
 | Screening service | A best-effort reading of text | Catching every injection |
 | Decision service (passkey page) | Showing the owner the change | Deciding: the host verifies the owner's signature itself |
@@ -26,7 +26,7 @@ host may not decide alone.
 
 ## What holds in every mode
 
-These hold as long as the floor host process and its keys are not compromised.
+These hold as long as the dance master process and its keys are not compromised.
 
 1. **Nothing changes the floor except through the host's gate.** Agents get
    five tools: ask, propose, reply, status, watch. None of them writes.
@@ -83,7 +83,7 @@ and two floors do not trust each other's claims.
 
 ## Deployment modes
 
-### Single user (`dance-host serve` as your own account)
+### Single user (`dance-master serve` as your own account)
 
 The host, its log, its keys, the agents' tokens and often the owner key all
 belong to one OS user, so any agent that can run shell commands can:

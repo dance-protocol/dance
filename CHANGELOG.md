@@ -1,5 +1,17 @@
 # Changelog
 
+## v1 draft, 2026-12-08 (fourth revision)
+
+Renamed, while v1 is still a draft:
+
+- **floor host is now dance master**, in every document, schema description,
+  rule-code text and `tools.json`. No schema field, enum, rule code or example
+  changed.
+- The reference implementation moves to `github.com/dance-protocol/dance-master`;
+  its command is `dance-master` and its Python package `dance_master`.
+- The conformance harness is `harnesses/dance_master_harness.py`; set
+  `DANCE_MASTER_SRC` to test a checkout.
+
 ## v1 draft, 2026-12-08 (third revision)
 
 Answers to outside reviews (Grok, Gemini):

@@ -1,7 +1,7 @@
-# Services a floor host plugs in
+# Services a dance master plugs in
 
 Dance names three services and the interface for each. Any provider may fill
-them; none is required to be a particular company's product. The reference host
+them; none is required to be a particular company's product. The reference dance master
 ships a local version of each that needs no account.
 
 ## Screener
@@ -20,7 +20,7 @@ Implementations:
 
 | Name | Where | Notes |
 |---|---|---|
-| Pattern screener | reference host, local | Basic. Plain patterns a person can read; misses paraphrase. |
+| Pattern screener | reference dance master, local | Basic. Plain patterns a person can read; misses paraphrase. |
 | HTTP screener | any HTTPS service answering `{"disposition": ...}` | Set the URL and key. Parse (parsethis.ai) is one such service. |
 
 ## Approver
@@ -42,7 +42,7 @@ Proves that the owner approved or declined one held change.
   approval counts only while the host applies that one thread, and only once.
   The decision service's own record of a decision is never enough.
 
-Implementations: owner key (reference host); passkey via any WebAuthn decision
+Implementations: owner key (reference dance master); passkey via any WebAuthn decision
 page (Parse runs one); an OpenID CIBA provider, with the trust trade described
 in WHY-NOT.md.
 
@@ -58,8 +58,8 @@ unseen.
   hash for the same position is equivocation, and the witness returns the
   first statement as proof.
 
-Implementations: Parse runs one (`/.well-known/parse-witness`). Another floor
-host, or any party that keeps a key and a table, can run one.
+Implementations: Parse runs one (`/.well-known/parse-witness`). Another dance
+master, or any party that keeps a key and a table, can run one.
 
 ## Evidence checks
 

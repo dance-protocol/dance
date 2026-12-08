@@ -12,7 +12,7 @@ from .runner import FAIL, report, run, table
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="dance_conformance",
-                                description="Behaviour checks for a Dance v1 floor host, driven over MCP stdio.")
+                                description="Behaviour checks for a Dance v1 dance master, driven over MCP stdio.")
     p.add_argument("--harness", help="the harness command; the suite appends start, approve THREAD, ... (HARNESS.md)")
     p.add_argument("--only", action="append", metavar="ID", help="run only this check; repeat for more")
     p.add_argument("--json", action="store_true", help="print the full report as JSON (for CI)")

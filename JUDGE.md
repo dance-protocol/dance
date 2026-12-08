@@ -1,6 +1,6 @@
 # The judge (normative)
 
-This page says how a floor host decides. The words MUST, MUST NOT and MAY are
+This page says how a dance master decides. The words MUST, MUST NOT and MAY are
 used as in RFC 2119. Two conforming hosts that are given the same floor rules,
 the same log, the same proposal, the same screening result and the same answers
 from the network sources the rules name MUST reach the same outcome, the same

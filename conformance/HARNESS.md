@@ -5,7 +5,7 @@ The suite does not guess. It runs a small program you write, the **harness**,
 and asks it to do those things. Everything else goes through MCP, the same
 way an agent would use your host.
 
-`harnesses/dance_host_harness.py` is a complete example for the reference host.
+`harnesses/dance_master_harness.py` is a complete example for the reference dance master.
 
 ## Calling convention
 

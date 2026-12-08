@@ -5,13 +5,13 @@
 It runs every check against
   controls/accept_all.py   a fake host that accepts everything
   controls/refuse_all.py   a fake host that refuses everything
-  the reference host       if --reference or DANCE_REFERENCE_HARNESS is given
+  the reference dance master       if --reference or DANCE_REFERENCE_HARNESS is given
 and passes only when
   1. both fakes fail the suite,
   2. every behaviour check is failed by at least one fake (no check passes
      a host that says yes to everything and also one that says no to
      everything), and
-  3. the reference host has no failures, apart from checks named with
+  3. the reference dance master has no failures, apart from checks named with
      --expect-fail (each is still printed).
 """
 
@@ -36,9 +36,9 @@ def control_command(name: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="dance_conformance.selftest")
     p.add_argument("--reference", default=os.environ.get("DANCE_REFERENCE_HARNESS"),
-                   help="harness command for the reference host (or set DANCE_REFERENCE_HARNESS)")
+                   help="harness command for the reference dance master (or set DANCE_REFERENCE_HARNESS)")
     p.add_argument("--expect-fail", action="append", default=[], metavar="ID",
-                   help="a check the reference host is known to fail; repeat for more")
+                   help="a check the reference dance master is known to fail; repeat for more")
     a = p.parse_args(argv)
 
     runs: dict[str, list[Result]] = {}
@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"running the suite against controls/{name} ...", file=sys.stderr)
         runs[name] = run(control_command(name))
     if a.reference:
-        print("running the suite against the reference host ...", file=sys.stderr)
+        print("running the suite against the reference dance master ...", file=sys.stderr)
         runs["reference"] = run(a.reference)
 
     cols = list(runs)
@@ -75,9 +75,9 @@ def main(argv: list[str] | None = None) -> int:
                     problems.append(line)
         for i in a.expect_fail:
             if not any(r.id == i and r.result == FAIL for r in runs["reference"]):
-                problems.append(f"--expect-fail {i}, but the reference host does not fail it; drop the flag")
+                problems.append(f"--expect-fail {i}, but the reference dance master does not fail it; drop the flag")
     else:
-        print("reference host not run: pass --reference or set DANCE_REFERENCE_HARNESS")
+        print("reference dance master not run: pass --reference or set DANCE_REFERENCE_HARNESS")
 
     if problems:
         print("SELF-TEST FAILED")
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {line}")
         return 1
     print("self-test passed: both fakes fail, every behaviour check catches at least one fake"
-          + ((", and the reference host passes" + (" apart from --expect-fail checks" if a.expect_fail else ""))
+          + ((", and the reference dance master passes" + (" apart from --expect-fail checks" if a.expect_fail else ""))
              if "reference" in runs else ""))
     return 0
 
